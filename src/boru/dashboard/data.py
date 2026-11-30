@@ -52,6 +52,13 @@ def invalidate() -> None:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
+def schema_check(url: str) -> None:
+    from boru.storage import migrate
+
+    migrate.ensure_current(url)
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
 def database_ready(url: str) -> bool:
     engine = _factory(url).kw["bind"]
     return "events" in inspect(engine).get_table_names()

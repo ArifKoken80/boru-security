@@ -184,8 +184,10 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
 
 
 def _session_factory():
+    from boru.storage import migrate
     from boru.storage.db import create_db_engine, make_session_factory
 
+    migrate.ensure_current()
     return make_session_factory(create_db_engine())
 
 
@@ -317,6 +319,43 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     return _launch_dashboard(args.port)
 
 
+def _cmd_report(args: argparse.Namespace) -> int:
+    from boru.reporting import generate_report, get_report, list_reports
+    from boru.storage.db import session_scope
+    from boru.storage.queries import resolve_incident_id
+
+    with session_scope(_session_factory()) as session:
+        if args.report_command == "list":
+            for r in list_reports(session):
+                print(
+                    f"{r.id:>4}  {r.created_at:%Y-%m-%d %H:%M}  {r.kind:<9}{r.format:<5}"
+                    f"{r.created_by:<12} {r.title}"
+                )
+            return 0
+        if args.report_command == "get":
+            report = get_report(session, args.report_id)
+        else:
+            incident_id = (
+                resolve_incident_id(session, args.incident_id)
+                if args.report_command == "incident"
+                else None
+            )
+            report = generate_report(
+                session,
+                args.report_command,
+                args.format,
+                created_by=args.author,
+                incident_id=incident_id,
+            )
+
+    default_dir = get_settings().data_dir.parent / "reports"
+    out = Path(args.out) if args.out else default_dir / report.filename
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.content, encoding="utf-8", newline="\n")
+    print(f"Report #{report.id} ({report.kind}, {report.format}) -> {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boru", description=BANNER)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -385,6 +424,24 @@ def build_parser() -> argparse.ArgumentParser:
     asg.add_argument("assignee", nargs="?")
     asg.add_argument("--actor", default="analyst")
     inc.set_defaults(func=_cmd_incident)
+
+    rep = sub.add_parser("report", help="Generate, list and export reports.")
+    rep_sub = rep.add_subparsers(dest="report_command", required=True)
+    for name, help_text in (
+        ("incident", "Report for one incident."),
+        ("summary", "Detection summary for the whole dataset."),
+    ):
+        r = rep_sub.add_parser(name, help=help_text)
+        if name == "incident":
+            r.add_argument("incident_id", help="Incident ID or unique prefix.")
+        r.add_argument("--format", choices=["md", "html", "json"], default="md")
+        r.add_argument("--author", default="analyst")
+        r.add_argument("--out", help="Output file (default: reports/<generated name>).")
+    rep_sub.add_parser("list", help="List stored reports.")
+    get = rep_sub.add_parser("get", help="Export a stored report again.")
+    get.add_argument("report_id", type=int)
+    get.add_argument("--out")
+    rep.set_defaults(func=_cmd_report)
 
     dash = sub.add_parser("dashboard", help="Start the BÖRÜ Insight dashboard.")
     dash.add_argument("--port", type=int, default=8501)

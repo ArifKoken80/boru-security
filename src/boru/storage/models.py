@@ -241,6 +241,7 @@ class ReportRow(Base):
     incident_id: Mapped[str | None] = mapped_column(
         ForeignKey("incidents.incident_id", ondelete="SET NULL"), index=True
     )
+    kind: Mapped[str] = mapped_column(String(16), index=True)  # "incident" or "summary"
     title: Mapped[str] = mapped_column(String(512))
     format: Mapped[str] = mapped_column(String(16))
     content: Mapped[str] = mapped_column(Text)

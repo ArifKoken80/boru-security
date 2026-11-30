@@ -42,3 +42,11 @@ class NotFoundError(BoruError):
 
 class InvestigationError(BoruError):
     """An investigation change violates the workflow rules."""
+
+
+class SchemaMissingError(StorageError):
+    """The database has no BÖRÜ schema yet (never migrated)."""
+
+
+class SchemaOutdatedError(StorageError):
+    """The database schema is older than the code expects."""

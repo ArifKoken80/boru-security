@@ -11,7 +11,7 @@ from boru.cli import main
 from boru.core.config import get_settings
 
 DASHBOARD = Path(__file__).parents[2] / "src" / "boru" / "dashboard"
-VIEWS = ["overview", "events", "detections", "investigations", "analytics"]
+VIEWS = ["overview", "events", "detections", "investigations", "analytics", "reports"]
 TIMEOUT = 60
 
 
@@ -95,3 +95,10 @@ def test_closing_without_comment_shows_error(loaded_db):
 
 def test_database_url_comes_from_settings(loaded_db):
     assert get_settings().database_url == loaded_db
+
+
+def test_reports_view_generates_downloadable_report(loaded_db):
+    at = _run("reports")
+    at.button[0].click().run()  # "Generate report" (incident, Markdown by default)
+    assert not at.exception, at.exception
+    assert any("generated" in s.value for s in at.success)

@@ -39,3 +39,20 @@ def current_revision(url: str | None = None) -> str | None:
 
 def head_revision() -> str | None:
     return ScriptDirectory.from_config(alembic_config()).get_current_head()
+
+
+def ensure_current(url: str | None = None) -> None:
+    """Fail with a clear instruction instead of an SQL error when the schema is stale."""
+    from boru.core.exceptions import SchemaMissingError, SchemaOutdatedError
+
+    current, head = current_revision(url), head_revision()
+    if current is None:
+        raise SchemaMissingError(
+            "database has no BÖRÜ schema yet: run `uv run boru demo` (sample data) "
+            "or `uv run boru db upgrade`"
+        )
+    if current != head:
+        raise SchemaOutdatedError(
+            f"database schema is at revision {current}, expected {head}: "
+            "run `uv run boru db upgrade`"
+        )

@@ -32,9 +32,26 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False)
 
 
+class _CurrentStderrHandler(logging.StreamHandler):
+    """Writes to whatever ``sys.stderr`` is *now*, not the object seen at creation.
+
+    ``sys.stderr`` can be replaced after logging is configured (the CLI re-wraps it as
+    UTF-8; test runners swap it per test). A handler holding the old object would write
+    to a closed stream.
+    """
+
+    @property
+    def stream(self):  # type: ignore[override]
+        return sys.stderr
+
+    @stream.setter
+    def stream(self, _value) -> None:
+        pass
+
+
 def configure_logging(level: str = "INFO", json_output: bool = False) -> None:
     """Configure the ``boru`` logger hierarchy. Safe to call more than once."""
-    handler = logging.StreamHandler(sys.stderr)
+    handler = _CurrentStderrHandler()
     handler.setFormatter(JsonFormatter() if json_output else logging.Formatter(_TEXT_FORMAT))
 
     logger = logging.getLogger("boru")

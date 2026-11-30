@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from boru.core.exceptions import SchemaMissingError, SchemaOutdatedError
 from boru.dashboard import data, theme
 
 
@@ -19,7 +20,13 @@ def header(title: str, subtitle: str) -> None:
 def require_data() -> bool:
     """Show a helpful message instead of a stack trace when there is nothing to show."""
     try:
+        data.schema_check(data.db_url())
         ready = data.database_ready(data.db_url()) and data.overview(data.db_url())["total_events"]
+    except SchemaMissingError:
+        ready = False  # fresh install: show the "load data" guidance below
+    except SchemaOutdatedError as exc:
+        st.error(str(exc))
+        return False
     except Exception as exc:  # database file unreadable, wrong URL, …
         st.error(f"Cannot open the database: {exc}")
         return False

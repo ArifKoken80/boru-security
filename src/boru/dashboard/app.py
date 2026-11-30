@@ -32,6 +32,7 @@ page = st.navigation(
             VIEWS / "investigations.py", title="Investigations", icon=":material/manage_search:"
         ),
         st.Page(VIEWS / "analytics.py", title="Analytics", icon=":material/insights:"),
+        st.Page(VIEWS / "reports.py", title="Reports", icon=":material/description:"),
     ]
 )
 
