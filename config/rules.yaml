@@ -1,0 +1,93 @@
+# BÖRÜ detection rule configuration.
+# Rules not listed here run with their built-in defaults.
+# Unknown rule IDs or parameters are rejected at startup.
+# See docs/detection-rules.md for the meaning of each parameter.
+
+rules:
+  BORU-AUTH-001:            # Repeated failed authentication (one account)
+    enabled: true
+    severity: high
+    params:
+      threshold: 8          # failures for the same account ...
+      window_minutes: 10    # ... within this many minutes
+
+  BORU-AUTH-002:            # Login outside the user's baseline hours
+    enabled: true
+    severity: medium
+    params:
+      min_baseline_logins: 5
+      tolerance_hours: 4.5
+
+  BORU-AUTH-003:            # Many accounts failing from one source (spraying)
+    enabled: true
+    severity: high
+    params:
+      threshold: 5          # distinct accounts
+      window_minutes: 30
+
+  BORU-ACCESS-001:          # Repeated HTTP 401/403 for one user/source
+    enabled: true
+    severity: medium
+    params:
+      threshold: 10
+      window_minutes: 15
+
+  BORU-ADMIN-001:           # Off-hours admin actions / sensitive privilege grants
+    enabled: true
+    params:                 # severity is dynamic: medium, high when indicators combine
+      business_start_hour: 7
+      business_end_hour: 19
+      utc_offset_hours: 0
+      weekdays_only: true
+      session_gap_minutes: 60
+
+  BORU-FREQ-001:            # High event volume from one source IP
+    enabled: true
+    severity: medium
+    params:
+      threshold: 40
+      window_minutes: 5
+
+  BORU-RES-001:             # Errors on many distinct web resources (enumeration)
+    enabled: true
+    severity: medium
+    params:
+      threshold: 15         # distinct resources
+      window_minutes: 10
+
+# BÖRÜ Trace: correlation settings.
+correlation:
+  window_minutes: 120       # alerts sharing an IP/account within this gap form one incident
+  sequences:
+    BORU-CORR-001:          # firewall denies, then successful login from the same IP
+      enabled: true
+      severity: high
+      params:
+        min_denies: 3
+        window_minutes: 60
+    BORU-CORR-002:          # failed logins, then success for the same account
+      enabled: true
+      severity: high
+      params:
+        min_failures: 3
+        window_minutes: 30
+
+# Explainable risk scoring (triage priority, NOT a probability).
+scoring:
+  weights:                  # must sum to 100
+    severity: 30
+    independent_signals: 15
+    affected_accounts: 15
+    sequence_evidence: 10
+    privileged_activity: 10
+    activity_volume: 10
+    off_hours: 5
+    external_source: 5
+  priority_thresholds:      # score >= threshold
+    medium: 20
+    high: 40
+    critical: 60
+  internal_networks: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+  business_start_hour: 7
+  business_end_hour: 19
+  utc_offset_hours: 0

@@ -1,0 +1,1 @@
+"""BÖRÜ dashboard package."""

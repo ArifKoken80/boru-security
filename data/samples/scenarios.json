@@ -1,0 +1,101 @@
+{
+  "note": "Ground truth for testing. Not visible to the detection engine.",
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "Brute force against a single account",
+      "description": "40 failed logins against one account from one external IP; lockout after 10.",
+      "window_start": "2026-11-24T02:14:16+00:00",
+      "window_end": "2026-11-24T02:21:08+00:00",
+      "source_ip": "203.0.113.45",
+      "users": [
+        "svc.backup"
+      ],
+      "expected_signal": "repeated failed authentication"
+    },
+    {
+      "id": "S2",
+      "name": "Password spraying",
+      "description": "A few failed logins each against many different accounts from one IP.",
+      "window_start": "2026-11-25T14:05:39+00:00",
+      "window_end": "2026-11-25T14:25:57+00:00",
+      "source_ip": "198.51.100.23",
+      "users": [
+        "admin",
+        "ayse.yilmaz",
+        "burak.celik",
+        "can.ozturk",
+        "deniz.kaya",
+        "ece.demir",
+        "elif.sahin",
+        "emre.arslan",
+        "guest",
+        "irem.koc",
+        "mehmet.demir",
+        "mert.aksoy",
+        "selin.aydin",
+        "test",
+        "zeynep.kara"
+      ],
+      "expected_signal": "multiple account failures from the same source IP"
+    },
+    {
+      "id": "S3",
+      "name": "Denied probes followed by successful login",
+      "description": "Firewall denies from an external IP, then a successful login from the same IP.",
+      "window_start": "2026-11-26T22:30:49+00:00",
+      "window_end": "2026-11-26T22:38:29+00:00",
+      "source_ip": "192.0.2.77",
+      "users": [
+        "deniz.kaya"
+      ],
+      "expected_signal": "access denial followed by successful authentication"
+    },
+    {
+      "id": "S4",
+      "name": "Off-hours administrative activity",
+      "description": "New account created and added to a privileged group at ~03:40 UTC.",
+      "window_start": "2026-11-27T03:40:00+00:00",
+      "window_end": "2026-11-27T03:47:57+00:00",
+      "source_ip": "10.20.5.9",
+      "users": [
+        "admin.ops",
+        "tmp.support"
+      ],
+      "expected_signal": "unusual administrative activity"
+    },
+    {
+      "id": "S5",
+      "name": "Web path enumeration",
+      "description": "60 distinct non-existent or forbidden paths requested in minutes.",
+      "window_start": "2026-11-23T11:20:06+00:00",
+      "window_end": "2026-11-23T11:23:56+00:00",
+      "source_ip": "203.0.113.99",
+      "expected_signal": "repeated access to different resources"
+    },
+    {
+      "id": "S6",
+      "name": "Login outside the user's normal hours",
+      "description": "Successful login at ~03:00 UTC by a user who normally logs in 08:30-09:30.",
+      "window_start": "2026-11-26T03:05:23+00:00",
+      "window_end": "2026-11-26T03:35:19+00:00",
+      "source_ip": "10.20.1.19",
+      "users": [
+        "ece.demir"
+      ],
+      "expected_signal": "unusual login time"
+    },
+    {
+      "id": "S7",
+      "name": "Repeated access denials for one user",
+      "description": "25 HTTP 403 responses on admin pages for a regular user within minutes.",
+      "window_start": "2026-11-27T15:10:18+00:00",
+      "window_end": "2026-11-27T15:21:00+00:00",
+      "source_ip": "10.20.1.20",
+      "users": [
+        "mert.aksoy"
+      ],
+      "expected_signal": "access denial anomaly"
+    }
+  ]
+}

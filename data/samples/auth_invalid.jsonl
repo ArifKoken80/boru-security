@@ -1,0 +1,8 @@
+{"ts": "2026-11-24T09:00:00Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:01:00Z", "action": "login", "src_ip": "10.20.1.11"
+
+["not", "an", "object"]
+{"action": "login", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11"}
+{"ts": "yesterday", "action": "login", "user": "zeynep.kara", "src_ip": "10.20.1.12"}
+{"ts": "2026-11-24T09:00:00Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-24 09:05:00", "action": "logout", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}

@@ -1,0 +1,244 @@
+{"ts": "2026-11-23T01:00:21Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-23T01:42:42Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-23T08:39:34Z", "action": "login", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-23T08:44:26Z", "action": "login", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-23T08:46:39Z", "action": "login", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-23T08:51:32Z", "action": "login", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-23T08:54:53Z", "action": "login", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-23T08:55:19Z", "action": "login", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-23T09:00:49Z", "action": "login", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-23T09:04:41Z", "action": "login", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-23T09:13:39Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-23T09:14:57Z", "action": "login", "outcome": "failure", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-23T09:15:31Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-23T09:21:07Z", "action": "login", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-23T09:29:47Z", "action": "login", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-23T10:48:07Z", "action": "login", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-23T10:50:55Z", "action": "password_reset", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "selin.aydin"}
+{"ts": "2026-11-23T10:58:45Z", "action": "password_reset", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "selin.aydin"}
+{"ts": "2026-11-23T11:14:20Z", "action": "logout", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-23T16:47:24Z", "action": "logout", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:00:19Z", "action": "logout", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:17:35Z", "action": "logout", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:23:19Z", "action": "logout", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:30:30Z", "action": "logout", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:51:12Z", "action": "logout", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:54:47Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-23T17:57:18Z", "action": "logout", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-23T18:00:31Z", "action": "logout", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-23T18:04:41Z", "action": "logout", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-23T18:09:04Z", "action": "logout", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-23T18:38:07Z", "action": "logout", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-24T01:00:47Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-24T01:47:51Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-24T02:14:16Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:14:29Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:14:35Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:14:45Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:14:56Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:15:10Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:15:23Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:15:33Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:15:45Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:15:50Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T02:15:51Z", "action": "account_lockout", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "lockout threshold exceeded"}
+{"ts": "2026-11-24T02:16:06Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:16:21Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:16:28Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:16:43Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:16:55Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:17:10Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:17:17Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:17:22Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:17:33Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:17:41Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:17:56Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:05Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:15Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:29Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:35Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:41Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:48Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:18:56Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:19:09Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:19:24Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:19:31Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:19:45Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:20:00Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:20:11Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:20:21Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:20:33Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:20:45Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:20:52Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:21:01Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T02:21:08Z", "action": "login", "outcome": "failure", "user": "svc.backup", "src_ip": "203.0.113.45", "host": "srv-auth-01", "detail": "account locked"}
+{"ts": "2026-11-24T08:50:28Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-24T08:52:21Z", "action": "login", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-24T08:54:18Z", "action": "login", "outcome": "failure", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T08:54:42Z", "action": "login", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-24T08:59:32Z", "action": "login", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:00:38Z", "action": "login", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:04:04Z", "action": "login", "outcome": "failure", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T09:04:17Z", "action": "login", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:04:38Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:05:58Z", "action": "login", "outcome": "failure", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-24T09:06:35Z", "action": "login", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:09:11Z", "action": "login", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:17:05Z", "action": "login", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:22:52Z", "action": "login", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-24T09:29:36Z", "action": "login", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-24T11:22:19Z", "action": "login", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-24T11:23:44Z", "action": "user_modified", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "mehmet.demir"}
+{"ts": "2026-11-24T11:29:46Z", "action": "user_modified", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "mehmet.demir"}
+{"ts": "2026-11-24T11:38:43Z", "action": "logout", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-24T17:07:05Z", "action": "logout", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-24T17:14:16Z", "action": "logout", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-24T17:19:18Z", "action": "logout", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-24T17:35:02Z", "action": "logout", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-24T17:43:02Z", "action": "logout", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:03:04Z", "action": "logout", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:03:54Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:06:20Z", "action": "logout", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:10:35Z", "action": "logout", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:18:07Z", "action": "logout", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:25:05Z", "action": "logout", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-24T18:41:20Z", "action": "logout", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-25T01:00:40Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-25T01:37:31Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:35:19Z", "action": "login", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:36:09Z", "action": "login", "outcome": "failure", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T08:36:36Z", "action": "login", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:38:03Z", "action": "login", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:38:10Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:42:43Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:45:39Z", "action": "login", "outcome": "failure", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T08:45:56Z", "action": "login", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-25T08:52:36Z", "action": "login", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-25T09:06:46Z", "action": "login", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-25T09:07:35Z", "action": "login", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-25T09:07:38Z", "action": "login", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-25T09:11:34Z", "action": "login", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-25T09:25:46Z", "action": "login", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-25T11:54:31Z", "action": "login", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-25T12:01:24Z", "action": "password_reset", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "irem.koc"}
+{"ts": "2026-11-25T12:05:26Z", "action": "user_modified", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "irem.koc"}
+{"ts": "2026-11-25T12:14:22Z", "action": "logout", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-25T14:05:39Z", "action": "login", "outcome": "failure", "user": "selin.aydin", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:06:46Z", "action": "login", "outcome": "failure", "user": "ayse.yilmaz", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:07:27Z", "action": "login", "outcome": "failure", "user": "ayse.yilmaz", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:08:02Z", "action": "login", "outcome": "failure", "user": "can.ozturk", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:09:29Z", "action": "login", "outcome": "failure", "user": "guest", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "unknown user"}
+{"ts": "2026-11-25T14:10:44Z", "action": "login", "outcome": "failure", "user": "guest", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "unknown user"}
+{"ts": "2026-11-25T14:12:02Z", "action": "login", "outcome": "failure", "user": "emre.arslan", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:13:25Z", "action": "login", "outcome": "failure", "user": "burak.celik", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:14:11Z", "action": "login", "outcome": "failure", "user": "admin", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "unknown user"}
+{"ts": "2026-11-25T14:14:55Z", "action": "login", "outcome": "failure", "user": "admin", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "unknown user"}
+{"ts": "2026-11-25T14:15:49Z", "action": "login", "outcome": "failure", "user": "zeynep.kara", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:17:12Z", "action": "login", "outcome": "failure", "user": "ece.demir", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:18:20Z", "action": "login", "outcome": "failure", "user": "ece.demir", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:19:06Z", "action": "login", "outcome": "failure", "user": "elif.sahin", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:19:53Z", "action": "login", "outcome": "failure", "user": "elif.sahin", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:20:49Z", "action": "login", "outcome": "failure", "user": "irem.koc", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:21:33Z", "action": "login", "outcome": "failure", "user": "deniz.kaya", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:22:45Z", "action": "login", "outcome": "failure", "user": "mehmet.demir", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:23:23Z", "action": "login", "outcome": "failure", "user": "mehmet.demir", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T14:24:16Z", "action": "login", "outcome": "failure", "user": "test", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "unknown user"}
+{"ts": "2026-11-25T14:25:06Z", "action": "login", "outcome": "failure", "user": "test", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "unknown user"}
+{"ts": "2026-11-25T14:25:57Z", "action": "login", "outcome": "failure", "user": "mert.aksoy", "src_ip": "198.51.100.23", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-25T16:42:03Z", "action": "logout", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:04:31Z", "action": "logout", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:06:11Z", "action": "logout", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:19:33Z", "action": "logout", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:25:05Z", "action": "logout", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:29:57Z", "action": "logout", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:30:16Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:41:43Z", "action": "logout", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:46:43Z", "action": "logout", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:47:28Z", "action": "logout", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-25T17:50:31Z", "action": "logout", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-25T18:28:26Z", "action": "logout", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-26T01:00:06Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-26T01:45:06Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-26T03:05:23Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-26T03:35:19Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-26T08:32:23Z", "action": "login", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-26T08:34:20Z", "action": "login", "outcome": "failure", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-26T08:34:33Z", "action": "login", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-26T08:43:33Z", "action": "login", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-26T08:56:02Z", "action": "login", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-26T08:57:34Z", "action": "login", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:07:20Z", "action": "login", "outcome": "failure", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-26T09:07:41Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:11:55Z", "action": "login", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:15:00Z", "action": "login", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:16:41Z", "action": "login", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:22:58Z", "action": "login", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:24:48Z", "action": "login", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-26T09:28:25Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-26T13:37:22Z", "action": "login", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-26T13:43:14Z", "action": "user_modified", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "zeynep.kara"}
+{"ts": "2026-11-26T13:51:26Z", "action": "user_modified", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "ece.demir"}
+{"ts": "2026-11-26T13:58:17Z", "action": "logout", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-26T16:50:39Z", "action": "logout", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-26T16:58:56Z", "action": "logout", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:00:14Z", "action": "logout", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:16:47Z", "action": "logout", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:33:12Z", "action": "logout", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:35:24Z", "action": "logout", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:35:32Z", "action": "logout", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:39:24Z", "action": "logout", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-26T17:44:42Z", "action": "logout", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-26T18:06:05Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-26T18:22:06Z", "action": "logout", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-26T18:37:23Z", "action": "logout", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-26T22:38:29Z", "action": "login", "outcome": "success", "user": "deniz.kaya", "src_ip": "192.0.2.77", "host": "srv-auth-01", "detail": "remote access"}
+{"ts": "2026-11-27T01:00:28Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-27T01:44:42Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-27T03:40:00Z", "action": "login", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-27T03:42:45Z", "action": "user_created", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "target_user": "tmp.support"}
+{"ts": "2026-11-27T03:45:00Z", "action": "privilege_change", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "added to group: Domain Admins", "target_user": "tmp.support"}
+{"ts": "2026-11-27T03:45:56Z", "action": "password_reset", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "target_user": "tmp.support"}
+{"ts": "2026-11-27T03:47:57Z", "action": "logout", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-27T08:30:50Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-27T08:39:49Z", "action": "login", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-27T08:51:13Z", "action": "login", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-27T08:52:45Z", "action": "login", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-27T08:54:28Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:00:23Z", "action": "login", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:11:30Z", "action": "login", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:12:18Z", "action": "login", "outcome": "failure", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-27T09:12:49Z", "action": "login", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:17:52Z", "action": "login", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:21:21Z", "action": "login", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:22:35Z", "action": "login", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-27T09:23:51Z", "action": "login", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-27T14:11:29Z", "action": "login", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-27T14:14:28Z", "action": "password_reset", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01", "detail": "helpdesk ticket", "target_user": "ayse.yilmaz"}
+{"ts": "2026-11-27T14:35:50Z", "action": "logout", "outcome": "success", "user": "admin.ops", "src_ip": "10.20.5.9", "host": "srv-auth-01"}
+{"ts": "2026-11-27T17:19:49Z", "action": "logout", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-27T17:38:41Z", "action": "logout", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-27T17:38:54Z", "action": "logout", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-27T17:50:59Z", "action": "logout", "outcome": "success", "user": "deniz.kaya", "src_ip": "10.20.1.18", "host": "srv-auth-01"}
+{"ts": "2026-11-27T17:53:15Z", "action": "logout", "outcome": "success", "user": "burak.celik", "src_ip": "10.20.1.15", "host": "srv-auth-01"}
+{"ts": "2026-11-27T17:55:47Z", "action": "logout", "outcome": "success", "user": "can.ozturk", "src_ip": "10.20.1.13", "host": "srv-auth-01"}
+{"ts": "2026-11-27T18:10:25Z", "action": "logout", "outcome": "success", "user": "mehmet.demir", "src_ip": "10.20.1.11", "host": "srv-auth-01"}
+{"ts": "2026-11-27T18:12:21Z", "action": "logout", "outcome": "success", "user": "zeynep.kara", "src_ip": "10.20.1.12", "host": "srv-auth-01"}
+{"ts": "2026-11-27T18:21:58Z", "action": "logout", "outcome": "success", "user": "elif.sahin", "src_ip": "10.20.1.14", "host": "srv-auth-01"}
+{"ts": "2026-11-27T18:22:53Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-27T18:26:44Z", "action": "logout", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-27T18:31:09Z", "action": "logout", "outcome": "success", "user": "irem.koc", "src_ip": "10.20.1.21", "host": "srv-auth-01"}
+{"ts": "2026-11-28T01:01:24Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-28T01:35:28Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-28T13:26:59Z", "action": "login", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-28T13:27:44Z", "action": "login", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-28T16:05:36Z", "action": "logout", "outcome": "success", "user": "selin.aydin", "src_ip": "10.20.1.16", "host": "srv-auth-01"}
+{"ts": "2026-11-28T16:18:48Z", "action": "logout", "outcome": "success", "user": "mert.aksoy", "src_ip": "10.20.1.20", "host": "srv-auth-01"}
+{"ts": "2026-11-29T01:01:29Z", "action": "login", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-29T01:42:17Z", "action": "logout", "outcome": "success", "user": "svc.backup", "src_ip": "10.20.0.40", "host": "srv-auth-01"}
+{"ts": "2026-11-29T13:03:24Z", "action": "login", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
+{"ts": "2026-11-29T13:12:40Z", "action": "login", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-29T13:21:37Z", "action": "login", "outcome": "failure", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01", "detail": "invalid password"}
+{"ts": "2026-11-29T13:22:09Z", "action": "login", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-29T15:25:57Z", "action": "logout", "outcome": "success", "user": "ece.demir", "src_ip": "10.20.1.19", "host": "srv-auth-01"}
+{"ts": "2026-11-29T15:38:24Z", "action": "logout", "outcome": "success", "user": "emre.arslan", "src_ip": "10.20.1.17", "host": "srv-auth-01"}
+{"ts": "2026-11-29T16:29:11Z", "action": "logout", "outcome": "success", "user": "ayse.yilmaz", "src_ip": "10.20.1.10", "host": "srv-auth-01"}
