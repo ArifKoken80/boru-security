@@ -284,6 +284,39 @@ def _cmd_incident(args: argparse.Namespace) -> int:
     return 0
 
 
+def _launch_dashboard(port: int) -> int:
+    import subprocess
+
+    from boru.core.config import PROJECT_ROOT
+
+    try:
+        import streamlit  # noqa: F401
+    except ImportError:
+        raise ConfigurationError(
+            "dashboard dependencies are not installed: run `uv sync --all-extras`"
+        ) from None
+    app = Path(__file__).parent / "dashboard" / "app.py"
+    print(f"Starting BÖRÜ Insight on http://localhost:{port}  (Ctrl+C to stop)")
+    # cwd=PROJECT_ROOT so Streamlit picks up .streamlit/config.toml (theme).
+    cmd = [sys.executable, "-m", "streamlit", "run", str(app), "--server.port", str(port)]
+    try:
+        return subprocess.call(cmd, cwd=PROJECT_ROOT)
+    except KeyboardInterrupt:
+        return 0
+
+
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    return _launch_dashboard(args.port)
+
+
+def _cmd_demo(args: argparse.Namespace) -> int:
+    print("BÖRÜ demo: loading the synthetic sample week (no real data involved)…")
+    status = _cmd_load(argparse.Namespace(inputs=[], rules=None))
+    if status != 0 or args.no_dashboard:
+        return status
+    return _launch_dashboard(args.port)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boru", description=BANNER)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -352,6 +385,15 @@ def build_parser() -> argparse.ArgumentParser:
     asg.add_argument("assignee", nargs="?")
     asg.add_argument("--actor", default="analyst")
     inc.set_defaults(func=_cmd_incident)
+
+    dash = sub.add_parser("dashboard", help="Start the BÖRÜ Insight dashboard.")
+    dash.add_argument("--port", type=int, default=8501)
+    dash.set_defaults(func=_cmd_dashboard)
+
+    demo = sub.add_parser("demo", help="Load the sample week and open the dashboard.")
+    demo.add_argument("--port", type=int, default=8501)
+    demo.add_argument("--no-dashboard", action="store_true", help="Only load the data.")
+    demo.set_defaults(func=_cmd_demo)
     return parser
 
 

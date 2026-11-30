@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 262 64" role="img" aria-label="BÖRÜ">
+  <title>BÖRÜ</title>
+  <!-- shield -->
+  <path d="M32 3 L56 11 V30 C56 45 45.5 55 32 61 C18.5 55 8 45 8 30 V11 Z"
+        fill="#111a2b" stroke="#2cc5c5" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- wolf head silhouette -->
+  <polygon points="20,14 27.5,23.5 32,21.5 36.5,23.5 44,14 45.5,33 38.5,40.5 32,49 25.5,40.5 18.5,33"
+           fill="#2cc5c5" fill-opacity="0.16" stroke="#2cc5c5" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- facets -->
+  <g stroke="#2cc5c5" stroke-width="1" stroke-opacity="0.7" fill="none" stroke-linecap="round">
+    <polyline points="27.5,23.5 25,31 18.5,33"/>
+    <polyline points="36.5,23.5 39,31 45.5,33"/>
+    <polyline points="32,21.5 32,36"/>
+    <polyline points="25,31 32,36 39,31"/>
+    <polyline points="25.5,40.5 32,36 38.5,40.5"/>
+  </g>
+  <!-- eyes -->
+  <polygon points="24.5,29.2 29.5,30.6 25.8,32" fill="#e6edf5"/>
+  <polygon points="39.5,29.2 34.5,30.6 38.2,32" fill="#e6edf5"/>
+  <!-- nose -->
+  <polygon points="29.6,43.6 34.4,43.6 32,46.8" fill="#e6edf5"/>
+  <text x="70" y="38" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="700"
+        letter-spacing="6" fill="#e6edf5">BÖRÜ</text>
+  <text x="71" y="54" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="8.5"
+        letter-spacing="1.9" fill="#8fa1b8">OBSERVE · DETECT · PROTECT</text>
+</svg>
