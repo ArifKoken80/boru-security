@@ -183,6 +183,107 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     return 1 if result.rule_errors or result.pipeline.failed_files else 0
 
 
+def _session_factory():
+    from boru.storage.db import create_db_engine, make_session_factory
+
+    return make_session_factory(create_db_engine())
+
+
+def _cmd_db(args: argparse.Namespace) -> int:
+    from boru.storage import migrate
+
+    if args.db_command == "upgrade":
+        migrate.upgrade()
+        print(f"Database at revision {migrate.current_revision()} (head {migrate.head_revision()})")
+    else:
+        current, head = migrate.current_revision(), migrate.head_revision()
+        state = "up to date" if current == head else "upgrade needed: run `boru db upgrade`"
+        print(f"current: {current}  head: {head}  ({state})")
+    return 0
+
+
+def _cmd_load(args: argparse.Namespace) -> int:
+    from boru.core.analysis import analyze_files
+    from boru.core.pipeline import sample_inputs
+    from boru.storage import migrate
+    from boru.storage.db import session_scope
+    from boru.storage.repository import save_analysis
+
+    migrate.upgrade()
+    inputs = [_parse_input(s) for s in args.inputs] or sample_inputs(get_settings().samples_dir)
+    result = analyze_files(inputs, args.rules)
+    with session_scope(_session_factory()) as session:
+        s = save_analysis(session, result)
+    print(
+        f"Loaded into {get_settings().database_url}\n"
+        f"  events    : {s.new_events} new, {s.existing_events} already stored\n"
+        f"  alerts    : {s.new_alerts} new\n"
+        f"  incidents : {s.new_incidents} new, {s.updated_incidents} updated"
+    )
+    return 1 if result.rule_errors or result.pipeline.failed_files else 0
+
+
+def _cmd_incident(args: argparse.Namespace) -> int:
+    from boru.investigation import InvestigationService
+    from boru.storage.db import session_scope
+    from boru.storage.queries import get_incident_detail, list_incidents, resolve_incident_id
+
+    with session_scope(_session_factory()) as session:
+        if args.incident_command == "list":
+            rows = list_incidents(session, status=args.status)
+            print(f"{'id':<14}{'risk':>6}  {'priority':<9}{'status':<16}{'alerts':>6}  title")
+            for r in rows:
+                print(
+                    f"{r.incident_id[:12]:<14}{r.risk_score:>6.1f}  {r.risk_priority:<9}"
+                    f"{r.status:<16}{r.alert_count:>6}  {r.title}"
+                )
+            print(f"\n{len(rows)} incident(s).")
+            return 0
+
+        incident_id = resolve_incident_id(session, args.incident_id)
+        service = InvestigationService(session)
+
+        if args.incident_command == "status":
+            view = service.change_status(
+                incident_id, args.new_status, actor=args.actor, comment=args.comment
+            )
+            print(f"{incident_id[:12]} -> {view.status}")
+        elif args.incident_command == "note":
+            service.add_note(incident_id, author=args.author, body=args.text)
+            print(f"Note added to {incident_id[:12]}")
+        elif args.incident_command == "assign":
+            view = service.assign(incident_id, args.assignee, actor=args.actor)
+            print(f"{incident_id[:12]} assigned to {view.assignee or 'nobody'}")
+
+        detail = get_incident_detail(session, incident_id)
+        view = service.get(incident_id)
+        if args.incident_command == "show":
+            inc, risk = detail.incident, detail.risk
+            print(f"{inc.title}\n{inc.incident_id}")
+            print(
+                f"risk {risk.score} ({risk.priority})  severity {inc.severity}  "
+                f"status {view.status}  assignee {view.assignee or '-'}"
+            )
+            print(f"{inc.first_seen:%Y-%m-%d %H:%M:%S} .. {inc.last_seen:%Y-%m-%d %H:%M:%S} UTC")
+            print(f"\n{inc.summary}\n{risk.summary}\n\nAlerts:")
+            for a in detail.alerts:
+                print(f"  [{a.severity}] {a.rule_id} {a.reason}")
+            print(f"\nEvents ({len(detail.events)}):")
+            for e in detail.events[: args.events]:
+                print(f"  {e.timestamp:%m-%d %H:%M:%S} {e.event_type:<28} {e.description}")
+            if len(detail.events) > args.events:
+                print(f"  … {len(detail.events) - args.events} more (use --events N)")
+            print("\nHistory:")
+            for h in view.history:
+                change = f"{h.old_value or ''} -> {h.new_value}" if h.new_value else ""
+                print(
+                    f"  {h.changed_at:%Y-%m-%d %H:%M} {h.actor:<12} {h.action:<15} "
+                    f"{change} {h.comment or ''}"
+                )
+            print(f"\nAllowed next status: {', '.join(view.allowed_transitions)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="boru", description=BANNER)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -218,6 +319,39 @@ def build_parser() -> argparse.ArgumentParser:
     ana.add_argument("--export", metavar="FILE", help="Write incidents + alerts as JSON.")
     ana.add_argument("-v", "--verbose", action="store_true", help="Show links and timelines.")
     ana.set_defaults(func=_cmd_analyze)
+
+    db = sub.add_parser("db", help="Database migrations.")
+    db_sub = db.add_subparsers(dest="db_command", required=True)
+    db_sub.add_parser("upgrade", help="Apply all migrations.")
+    db_sub.add_parser("current", help="Show current and head revision.")
+    db.set_defaults(func=_cmd_db)
+
+    load = sub.add_parser("load", help="Analyze and store results (default: samples).")
+    load.add_argument("inputs", nargs="*", metavar="PATH:SOURCE")
+    load.add_argument("--rules", help="Rules YAML (default: config/rules.yaml).")
+    load.set_defaults(func=_cmd_load)
+
+    inc = sub.add_parser("incident", help="List, inspect and investigate stored incidents.")
+    inc_sub = inc.add_subparsers(dest="incident_command", required=True)
+    lst = inc_sub.add_parser("list", help="List incidents by risk.")
+    lst.add_argument("--status", choices=["new", "investigating", "resolved", "false_positive"])
+    show = inc_sub.add_parser("show", help="Show incident details, events and history.")
+    show.add_argument("incident_id", help="Incident ID or unique prefix.")
+    show.add_argument("--events", type=int, default=15, help="Events to display.")
+    st = inc_sub.add_parser("status", help="Change investigation status.")
+    st.add_argument("incident_id")
+    st.add_argument("new_status", choices=["new", "investigating", "resolved", "false_positive"])
+    st.add_argument("--comment", help="Required when closing (resolved / false_positive).")
+    st.add_argument("--actor", default="analyst")
+    note = inc_sub.add_parser("note", help="Add an investigation note.")
+    note.add_argument("incident_id")
+    note.add_argument("text")
+    note.add_argument("--author", default="analyst")
+    asg = inc_sub.add_parser("assign", help="Assign (or unassign with no name).")
+    asg.add_argument("incident_id")
+    asg.add_argument("assignee", nargs="?")
+    asg.add_argument("--actor", default="analyst")
+    inc.set_defaults(func=_cmd_incident)
     return parser
 
 

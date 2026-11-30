@@ -7,9 +7,11 @@ license = "MIT"
 requires-python = ">=3.12"
 authors = [{ name = "BÖRÜ contributors" }]
 dependencies = [
+    "alembic>=1.13",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "pyyaml>=6.0",
+    "sqlalchemy>=2.0",
 ]
 
 [project.optional-dependencies]

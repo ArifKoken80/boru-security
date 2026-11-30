@@ -34,3 +34,11 @@ class DetectionError(BoruError):
 
 class StorageError(BoruError):
     """A database operation failed."""
+
+
+class NotFoundError(BoruError):
+    """A requested record (incident, investigation, …) does not exist."""
+
+
+class InvestigationError(BoruError):
+    """An investigation change violates the workflow rules."""
