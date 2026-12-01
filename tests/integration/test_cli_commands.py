@@ -85,3 +85,23 @@ def test_db_current_reports_state(cli_db, capsys):
     capsys.readouterr()
     assert main(["db", "current"]) == 0
     assert "up to date" in capsys.readouterr().out
+
+
+def test_sigma_list_and_test(capsys):
+    assert main(["sigma", "list"]) == 0
+    out = capsys.readouterr().out
+    assert "4 loaded, 0 skipped." in out and "SIGMA-8a0985f3" in out
+    rule = str(
+        get_settings().data_dir.parent / "rules" / "sigma" / "win_rdp_repeated_logon_failures.yml"
+    )
+    assert main(["sigma", "test", rule]) == 0
+    assert "-> 1 alert(s)" in capsys.readouterr().out
+
+
+def test_sigma_test_reports_unusable_rule(tmp_path, capsys):
+    bad = tmp_path / "bad.yml"
+    bad.write_text(
+        "title: x\ndetection:\n  keywords: [a]\n  condition: keywords\n", encoding="utf-8"
+    )
+    assert main(["sigma", "test", str(bad)]) == 1
+    assert "keyword" in capsys.readouterr().err

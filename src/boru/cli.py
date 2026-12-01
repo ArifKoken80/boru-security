@@ -17,6 +17,7 @@ from boru import __version__
 from boru.core.config import get_settings
 from boru.core.exceptions import BoruError, ConfigurationError
 from boru.core.logging import configure_logging, get_logger
+from boru.sigma import SigmaRuleError
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -337,6 +338,39 @@ def _cmd_user(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sigma(args: argparse.Namespace) -> int:
+    from boru.detection.engine import load_config_file, load_sigma_section
+
+    if args.sigma_command == "list":
+        rules, skipped = load_sigma_section(load_config_file(args.rules).get("sigma"))
+        print(f"{'rule id':<16}{'level':<10}{'sources':<10}title")
+        for r in rules:
+            sources = ",".join(sorted(r.source_filter.sources))
+            print(f"{r.rule_id:<16}{r.default_severity.value:<10}{sources:<10}{r.name}")
+        print(f"\n{len(rules)} loaded, {len(skipped)} skipped.")
+        for file, reason in skipped:
+            print(f"  skipped {Path(file).name}: {reason}")
+        return 0
+
+    # test: run one rule file against the sample data (or given inputs)
+    from boru.core.pipeline import process_files, sample_inputs
+    from boru.sigma import load_rule
+
+    rule = load_rule(Path(args.file))
+    inputs = [_parse_input(s) for s in args.inputs] or sample_inputs(get_settings().samples_dir)
+    events = process_files(inputs).events
+    alerts = rule.evaluate(events)
+    print(f"{rule.rule_id}  {rule.name}  [{rule.default_severity.value}]")
+    print(
+        f"condition: {rule.condition_text}   "
+        f"sources: {', '.join(sorted(rule.source_filter.sources))}"
+    )
+    print(f"{len(events)} events scanned -> {len(alerts)} alert(s)\n")
+    for a in alerts:
+        print(f"  {a.detected_at:%Y-%m-%d %H:%M}  {a.entity_type}={a.entity_value}  {a.reason}")
+    return 0
+
+
 def _launch_dashboard(port: int, address: str = "localhost") -> int:
     import subprocess
 
@@ -503,6 +537,15 @@ def build_parser() -> argparse.ArgumentParser:
     get.add_argument("--out")
     rep.set_defaults(func=_cmd_report)
 
+    sig = sub.add_parser("sigma", help="Inspect and test Sigma rules.")
+    sig_sub = sig.add_subparsers(dest="sigma_command", required=True)
+    sig_list = sig_sub.add_parser("list", help="Loaded rules, and skipped rules with reasons.")
+    sig_list.add_argument("--rules", help="Rules YAML (default: config/rules.yaml).")
+    sig_test = sig_sub.add_parser("test", help="Run one Sigma rule file against events.")
+    sig_test.add_argument("file", help="Sigma rule (.yml).")
+    sig_test.add_argument("inputs", nargs="*", metavar="PATH:SOURCE")
+    sig.set_defaults(func=_cmd_sigma)
+
     usr = sub.add_parser("user", help="Manage dashboard accounts.")
     usr_sub = usr.add_subparsers(dest="user_command", required=True)
     add = usr_sub.add_parser("add", help="Create an account (password is prompted).")
@@ -551,7 +594,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
-    except BoruError as exc:
+    except (BoruError, SigmaRuleError) as exc:
         get_logger(__name__).error("%s: %s", type(exc).__name__, exc)
         return 1
 

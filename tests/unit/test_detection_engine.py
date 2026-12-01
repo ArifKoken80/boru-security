@@ -15,7 +15,10 @@ def test_default_engine_has_all_rules():
 
 def test_shipped_config_is_valid():
     engine = DetectionEngine.from_file(PROJECT_ROOT / "config" / "rules.yaml")
-    assert {r.rule_id for r in engine.rules} == {r.rule_id for r in ALL_RULES}
+    built_in = {r.rule_id for r in ALL_RULES}
+    assert built_in <= {r.rule_id for r in engine.rules}
+    assert len(engine.sigma_rules) == 4  # rules/sigma ships four rules
+    assert engine.sigma_skipped == []
 
 
 def test_params_and_severity_override():

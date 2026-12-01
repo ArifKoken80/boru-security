@@ -59,9 +59,19 @@ class DetectionResult:
 
 
 class DetectionEngine:
-    def __init__(self, rules: Sequence[DetectionRule], disabled: Sequence[str] = ()) -> None:
+    def __init__(
+        self,
+        rules: Sequence[DetectionRule],
+        disabled: Sequence[str] = (),
+        sigma_skipped: Sequence[tuple[str, str]] = (),
+    ) -> None:
         self.rules = list(rules)
         self.disabled = list(disabled)
+        self.sigma_skipped = list(sigma_skipped)  # (file, reason): reported, never silent
+
+    @property
+    def sigma_rules(self) -> list[DetectionRule]:
+        return [r for r in self.rules if getattr(r, "kind", "") == "sigma"]
 
     @classmethod
     def default(cls) -> DetectionEngine:
@@ -76,7 +86,11 @@ class DetectionEngine:
         if not isinstance(data, Mapping):
             raise ConfigurationError("rules config must be a mapping")
         rules, disabled = build_rules(data.get("rules"), ALL_RULES, section_name="rules")
-        return cls(rules, disabled)
+        sigma, skipped = load_sigma_section(data.get("sigma"))
+        clash = {r.rule_id for r in sigma} & {r.rule_id for r in rules}
+        if clash:
+            raise ConfigurationError(f"sigma rule IDs clash with built-in rules: {sorted(clash)}")
+        return cls([*rules, *sigma], disabled, skipped)
 
     def run(self, events: Sequence[NormalizedEvent]) -> DetectionResult:
         return run_rules(self.rules, self.disabled, events)
@@ -94,6 +108,29 @@ def load_config_file(path: Path | str | None = None) -> dict[str, Any]:
     if not isinstance(data, Mapping):
         raise ConfigurationError("rules config must be a mapping")
     return dict(data)
+
+
+def load_sigma_section(section: Any) -> tuple[list[DetectionRule], list[tuple[str, str]]]:
+    """``sigma: {enabled: true, paths: [rules/sigma]}``; paths are relative to the project."""
+    from boru.core.config import PROJECT_ROOT
+    from boru.sigma import load_rules
+
+    if section is None:
+        return [], []
+    if not isinstance(section, Mapping):
+        raise ConfigurationError("'sigma' must be a mapping")
+    extra = set(section) - {"enabled", "paths"}
+    if extra:
+        raise ConfigurationError(f"sigma: unknown key(s) {sorted(extra)}")
+    if not section.get("enabled", True):
+        return [], []
+    paths = section.get("paths") or []
+    if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+        raise ConfigurationError("sigma.paths must be a list of directories or files")
+    resolved = [Path(p) if Path(p).is_absolute() else PROJECT_ROOT / p for p in paths]
+    result = load_rules(resolved)
+    log.info("sigma: %d rule(s) loaded, %d skipped", len(result.rules), len(result.skipped))
+    return list(result.rules), result.skipped
 
 
 def build_rules(

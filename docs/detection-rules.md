@@ -1,5 +1,7 @@
 # Detection Rules
 
+> Besides the built-in rules below, BÖRÜ runs [Sigma rules](sigma.md) from `rules/sigma/`.
+
 BÖRÜ Detect evaluates `NormalizedEvent`s with seven configurable rules
 (`src/boru/detection/rules.py`, tuned in `config/rules.yaml`).
 

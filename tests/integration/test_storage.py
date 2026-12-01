@@ -73,7 +73,7 @@ def loaded(session, sample_analysis):
 
 def test_save_counts(loaded, session, sample_analysis):
     assert loaded.new_events == len(sample_analysis.pipeline.events) == 2335
-    assert loaded.new_alerts == len(sample_analysis.alerts) == 15
+    assert loaded.new_alerts == len(sample_analysis.alerts) == 19
     assert loaded.new_incidents == len(sample_analysis.incidents) == 9
     assert count_events(session) == 2335
 
@@ -185,7 +185,7 @@ def test_pagination_and_ordering(loaded, session):
 def test_list_incidents_by_risk(loaded, session):
     rows = list_incidents(session)
     assert [r.risk_score for r in rows] == sorted((r.risk_score for r in rows), reverse=True)
-    assert sum(r.alert_count for r in rows) == 15
+    assert sum(r.alert_count for r in rows) == 19
     assert list_incidents(session, status="resolved") == []
 
 
@@ -202,7 +202,7 @@ def test_incident_detail_round_trip(loaded, session, sample_analysis):
 
 
 def test_list_alerts_filters(loaded, session):
-    assert len(list_alerts(session)) == 15
+    assert len(list_alerts(session)) == 19
     assert {a.rule_id for a in list_alerts(session, severity="high")} >= {"BORU-AUTH-001"}
 
 
@@ -215,3 +215,12 @@ def test_resolve_incident_prefix(loaded, session, sample_analysis):
         resolve_incident_id(session, "inc_zzzz")
     with pytest.raises(NotFoundError):
         get_incident_detail(session, "inc_missing")
+
+
+def test_sigma_rules_stored_in_catalogue(loaded, session):
+    from boru.storage.models import RuleRow
+
+    kinds = {r.rule_id: r.kind for r in session.query(RuleRow)}
+    sigma = {rid for rid, kind in kinds.items() if kind == "sigma"}
+    assert sigma == {"SIGMA-8a0985f3", "SIGMA-5cbe5e8e", "SIGMA-6fa0b384", "SIGMA-79d954e9"}
+    assert kinds["BORU-AUTH-001"] == "detection"

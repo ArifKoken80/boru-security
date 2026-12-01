@@ -1,0 +1,30 @@
+title: Requests for sensitive files and admin panels
+id: 4a8e2f6c-7b1d-4c3e-9f0a-2b6d8e1c5f71
+status: experimental
+description: |
+  Requests for files that should never be public (.env, .git, cloud credentials,
+  database dumps) or for common admin panels. Typical of automated scanners.
+author: BÖRÜ project
+date: 2026-12-01
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-stem|contains:
+      - '/.env'
+      - '/.git/'
+      - '/.aws/'
+      - '/wp-login.php'
+      - '/phpmyadmin'
+      - '.sql'
+  filter_success:
+    sc-status:
+      - 200
+      - 201
+  condition: selection and not filter_success
+falsepositives:
+  - Security scanners run by your own team
+level: medium

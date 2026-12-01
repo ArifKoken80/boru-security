@@ -8,8 +8,9 @@ history) is never overwritten by a re-analysis.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
@@ -50,18 +51,23 @@ def _existing_ids(session: Session, column, ids: Sequence[str]) -> set[str]:
     return found
 
 
-def sync_rules(session: Session) -> None:
-    """Upsert the rule catalogue so alerts can reference it by foreign key."""
+def sync_rules(session: Session, extra: Iterable[Any] = ()) -> None:
+    """Upsert the rule catalogue so alerts can reference it by foreign key.
+
+    ``extra`` holds rules loaded at runtime (Sigma); they are stored with kind "sigma".
+    """
     for kind, classes in (("detection", ALL_RULES), ("sequence", SEQUENCE_RULES)):
         for rule_cls in classes:
             session.merge(rule_to_row(rule_cls, kind))
+    for rule in extra:
+        session.merge(rule_to_row(rule, getattr(rule, "kind", "detection")))
 
 
 def save_analysis(
     session: Session, result: AnalysisResult, *, actor: str = "system"
 ) -> SaveSummary:
     summary = SaveSummary()
-    sync_rules(session)
+    sync_rules(session, result.sigma_rules)
 
     # -- events -------------------------------------------------------------------
     events = result.pipeline.events
