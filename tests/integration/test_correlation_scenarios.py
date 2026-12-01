@@ -22,7 +22,8 @@ EXPECTED_RULES = {
         "BORU-ADMIN-001",
         "BORU-AUTH-001",
         "BORU-CORR-002",
-        "SIGMA-5cbe5e8e",
+        "SIGMA-09b11652",  # correlation: SSH guessing, then sudo privilege change
+        "SIGMA-25592143",  # correlation: SSH password guessing (event_count)
         "SIGMA-6fa0b384",
     ],
 }
@@ -74,7 +75,7 @@ def test_failures_then_success_only_for_injected_scenarios(analysis):
 
 def test_full_compromise_chain_is_one_critical_incident(analysis):
     s9 = next(i for i in analysis.incidents if i.primary_entity_value == "deploy")
-    assert len(s9.rule_ids) == 5  # three built-in rules and two Sigma rules agree
+    assert len(s9.rule_ids) == 6  # three built-in rules, one Sigma rule, two Sigma correlations
     assert analysis.risk[s9.incident_id].priority == "critical"
     assert analysis.incidents[0] is s9  # first in the work queue
 

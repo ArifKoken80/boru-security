@@ -1,0 +1,26 @@
+title: SSH password guessing followed by privilege escalation
+id: 2f4d6b8a-0c1e-4a3b-9d5f-6e8a0c2d4b11
+status: experimental
+description: |
+  For the same account: failed SSH passwords, then (within one hour) a sudo command
+  that adds an account to a privileged group. Each step alone can be benign; in this
+  order they are a strong indicator that guessed credentials were used to gain control.
+author: BÖRÜ project
+date: 2026-12-01
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+  - attack.privilege_escalation
+  - attack.t1098
+correlation:
+  type: temporal_ordered
+  rules:
+    - ssh_failed_password_known_user
+    - sudo_privileged_group
+  group-by:
+    - username
+  timespan: 1h
+  generate: false
+falsepositives:
+  - An administrator who mistyped a password before planned onboarding work
+level: critical

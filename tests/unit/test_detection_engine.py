@@ -17,7 +17,7 @@ def test_shipped_config_is_valid():
     engine = DetectionEngine.from_file(PROJECT_ROOT / "config" / "rules.yaml")
     built_in = {r.rule_id for r in ALL_RULES}
     assert built_in <= {r.rule_id for r in engine.rules}
-    assert len(engine.sigma_rules) == 4  # rules/sigma ships four rules
+    assert len(engine.sigma_rules) == 5  # rules/sigma: 5 alerting rules (+2 building blocks)
     assert engine.sigma_skipped == []
 
 

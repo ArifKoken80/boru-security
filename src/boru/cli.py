@@ -339,24 +339,50 @@ def _cmd_user(args: argparse.Namespace) -> int:
 
 
 def _cmd_sigma(args: argparse.Namespace) -> int:
-    from boru.detection.engine import load_config_file, load_sigma_section
+    from boru.detection.engine import load_config_file, load_sigma
 
     if args.sigma_command == "list":
-        rules, skipped = load_sigma_section(load_config_file(args.rules).get("sigma"))
-        print(f"{'rule id':<16}{'level':<10}{'sources':<10}title")
-        for r in rules:
+        loaded = load_sigma(load_config_file(args.rules).get("sigma"))
+        if loaded is None:
+            print("Sigma is disabled in the configuration.")
+            return 0
+        print(f"{'rule id':<16}{'level':<10}{'type':<18}{'sources':<10}title")
+        for r in loaded.rules:
+            kind = getattr(r, "corr_type", "detection")
             sources = ",".join(sorted(r.source_filter.sources))
-            print(f"{r.rule_id:<16}{r.default_severity.value:<10}{sources:<10}{r.name}")
-        print(f"\n{len(rules)} loaded, {len(skipped)} skipped.")
-        for file, reason in skipped:
+            print(f"{r.rule_id:<16}{r.default_severity.value:<10}{kind:<18}{sources:<10}{r.name}")
+        if loaded.reference_only:
+            print("\nBuilding blocks (used by correlations, no alerts of their own):")
+            for r in loaded.reference_only:
+                print(f"  {r.rule_id:<16}{r.reference_name or r.sigma_id:<34}{r.name}")
+        print(
+            f"\n{len(loaded.rules)} alerting, {len(loaded.reference_only)} building block(s), "
+            f"{len(loaded.skipped)} skipped."
+        )
+        for file, reason in loaded.skipped:
             print(f"  skipped {Path(file).name}: {reason}")
         return 0
 
     # test: run one rule file against the sample data (or given inputs)
     from boru.core.pipeline import process_files, sample_inputs
-    from boru.sigma import load_rule
+    from boru.sigma import SigmaRuleError, load_rules
+    from boru.sigma.rule import read_document, rule_from_document
 
-    rule = load_rule(Path(args.file))
+    path = Path(args.file)
+    doc = read_document(path)
+    if "correlation" in doc:
+        # A correlation needs the rules it references: load its whole folder.
+        loaded = load_rules([path.parent])
+        candidates = [r for r in loaded.rules if Path(r.path).resolve() == path.resolve()]
+        if not candidates:
+            reason = next(
+                (why for f, why in loaded.skipped if Path(f).resolve() == path.resolve()),
+                "not loaded",
+            )
+            raise SigmaRuleError(reason)
+        rule = candidates[0]
+    else:
+        rule = rule_from_document(doc, path)
     inputs = [_parse_input(s) for s in args.inputs] or sample_inputs(get_settings().samples_dir)
     events = process_files(inputs).events
     alerts = rule.evaluate(events)

@@ -110,27 +110,41 @@ def load_config_file(path: Path | str | None = None) -> dict[str, Any]:
     return dict(data)
 
 
-def load_sigma_section(section: Any) -> tuple[list[DetectionRule], list[tuple[str, str]]]:
-    """``sigma: {enabled: true, paths: [rules/sigma]}``; paths are relative to the project."""
+def load_sigma(section: Any):
+    """Load the ``sigma:`` config section. Returns a SigmaLoadResult, or None if disabled.
+
+    ``sigma: {enabled: true, paths: [rules/sigma]}``; paths are relative to the project.
+    """
     from boru.core.config import PROJECT_ROOT
     from boru.sigma import load_rules
 
     if section is None:
-        return [], []
+        return None
     if not isinstance(section, Mapping):
         raise ConfigurationError("'sigma' must be a mapping")
     extra = set(section) - {"enabled", "paths"}
     if extra:
         raise ConfigurationError(f"sigma: unknown key(s) {sorted(extra)}")
     if not section.get("enabled", True):
-        return [], []
+        return None
     paths = section.get("paths") or []
     if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
         raise ConfigurationError("sigma.paths must be a list of directories or files")
     resolved = [Path(p) if Path(p).is_absolute() else PROJECT_ROOT / p for p in paths]
     result = load_rules(resolved)
-    log.info("sigma: %d rule(s) loaded, %d skipped", len(result.rules), len(result.skipped))
-    return list(result.rules), result.skipped
+    log.info(
+        "sigma: %d alerting rule(s), %d building block(s), %d skipped",
+        len(result.rules),
+        len(result.reference_only),
+        len(result.skipped),
+    )
+    return result
+
+
+def load_sigma_section(section: Any) -> tuple[list[DetectionRule], list[tuple[str, str]]]:
+    """Alerting Sigma rules and skipped files for the detection engine."""
+    result = load_sigma(section)
+    return ([], []) if result is None else (list(result.rules), result.skipped)
 
 
 def build_rules(

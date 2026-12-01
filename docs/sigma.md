@@ -35,17 +35,21 @@ sigma:
     - rules/sigma            # relative to the project, or absolute
 ```
 
-Four original rules ship in [`rules/sigma/`](../rules/sigma/). Each targets one of the
-synthetic scenarios:
+Seven original rules ship in [`rules/sigma/`](../rules/sigma/). They target the synthetic
+scenarios:
 
-| Rule | Logsource | Sigma features used | Fires on |
+| Rule | Kind | Sigma features used | Fires on |
 |---|---|---|---|
-| Repeated failed RDP logons | `windows / security` | aggregation `count() by IpAddress > 5`, `timeframe` | S8 |
-| User added to a privileged group via sudo | `linux / sudo` | `all of selection_*`, `contains`, `re` | S9 |
-| Local account created via sudo | `linux / sudo` | value list (OR) | S9 |
-| Requests for sensitive files | `category: webserver` | W3C field names, `not filter_*` | S5 |
+| Repeated failed RDP logons | detection, `windows / security` | aggregation `count() by IpAddress > 5`, `timeframe` | S8 |
+| Local account created via sudo | detection, `linux / sudo` | value list (OR) | S9 |
+| Requests for sensitive files | detection, `category: webserver` | W3C field names, `not filter_*` | S5 |
+| SSH password guessing from one address | correlation `event_count` | `group-by: source_ip`, `gte: 10` in 10 min | S9 |
+| SSH password guessing followed by privilege escalation | correlation `temporal_ordered` | ordered rules, `group-by: username`, 1 h | S9 |
+| *SSH password failure for an existing account* | building block (`name:`) | `startswith`, `not filter` | used by both correlations |
+| *User added to a privileged group via sudo* | building block (`name:`) | `all of selection_*`, `contains`, `re` | used by the ordered correlation |
 
-None of them fires on the benign baseline. The scenario tests check this.
+None of them fires on the benign baseline. The scenario tests check this. That includes the
+Internet "invalid user" SSH noise, which the building block deliberately excludes.
 
 ## Supported
 
@@ -65,7 +69,7 @@ A rule that uses anything below is **not loaded**. It appears in `boru sigma lis
 `skipped <file>: <reason>`, and a warning is logged. It is never silently ignored.
 
 - `keywords` (full-text) searches
-- Sigma v2 **correlation** rules (`correlation:`), `near`
+- correlation `aliases`, correlations that reference other correlations, `near`
 - other modifiers (`base64`, `base64offset`, `utf16le`, `windash`, `expand`, …)
 - several conditions in one rule
 - log sources BÖRÜ has no data for (for example `product: macos`, `category: process_creation`)
@@ -92,6 +96,38 @@ this order:
 | `category: firewall` | `firewall` |
 | `category: webserver` or `proxy` | `web` |
 | `product: boru`, `service: <source>` | that source (for BÖRÜ-specific rules) |
+
+## Correlation rules (Sigma v2)
+
+```yaml
+title: SSH password guessing followed by privilege escalation
+correlation:
+  type: temporal_ordered
+  rules: [ssh_failed_password_known_user, sudo_privileged_group]
+  group-by: [username]
+  timespan: 1h
+  generate: false
+level: critical
+```
+
+| Type | Fires when, per `group-by` value within `timespan` |
+|---|---|
+| `event_count` | the referenced rules matched at least N events (`condition: {gte: N}` or `{gt: N}`) |
+| `value_count` | `condition.field` took at least N distinct values |
+| `temporal` | every referenced rule matched, in any order |
+| `temporal_ordered` | the referenced rules matched in the listed order |
+
+- References use the Sigma `name` (or `id`) of a detection rule. Files can be in any order:
+  detection rules are loaded first, then correlations are resolved against them.
+- `generate: false` (the default, as in the specification) turns the referenced rules into
+  **building blocks**: they feed the correlation but raise no alerts of their own. A rule
+  keeps alerting if any correlation that references it says `generate: true`.
+  `boru sigma list` shows building blocks in their own section.
+- `group-by` fields are resolved like detection fields. Events with no value for a group-by
+  field are not grouped.
+- `temporal` and `temporal_ordered` correlations count as *multi-stage sequence evidence* in
+  the risk score, like the built-in sequence rules. `event_count` and `value_count` do not.
+- `boru sigma test <correlation.yml>` loads the correlation's folder so references resolve.
 
 ## How alerts are produced
 
