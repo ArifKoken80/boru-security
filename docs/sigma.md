@@ -59,6 +59,7 @@ Internet "invalid user" SSH noise, which the building block deliberately exclude
 | Values | Strings, numbers, `null` (field absent); a list of values is OR |
 | Wildcards | `*` and `?`, with `\*` / `\?` escapes; matching is case-insensitive |
 | Modifiers | `contains`, `startswith`, `endswith`, `all`, `re`, `cidr`, `gt`, `gte`, `lt`, `lte` |
+| Value transforms | `cased` (case-sensitive), `base64`, `base64offset` (with `contains`, all three byte offsets), `windash` (`-` also matches `/`, en dash, em dash, horizontal bar), `exists: true/false` |
 | Condition | `and`, `or`, `not`, parentheses, `1 of x*`, `all of x*`, `1 of them`, `all of them` (`them` excludes `_name` selections) |
 | Aggregation | `\| count() [by Field] > N` / `>= N` and `\| count(Field) by Field > N` (distinct values), together with `timeframe` (`s`, `m`, `h`, `d`) |
 | Metadata | `title`, `id`, `description`, `level` (→ severity), `tags` (`attack.tXXXX` → ATT&CK IDs), `falsepositives` (→ investigation advice) |
@@ -70,7 +71,7 @@ A rule that uses anything below is **not loaded**. It appears in `boru sigma lis
 
 - `keywords` (full-text) searches
 - correlation `aliases`, correlations that reference other correlations, `near`
-- other modifiers (`base64`, `base64offset`, `utf16le`, `windash`, `expand`, …)
+- other modifiers (`utf16le`, `utf16be`, `wide`, `expand`, `fieldref`, …)
 - several conditions in one rule
 - log sources BÖRÜ has no data for (for example `product: macos`, `category: process_creation`)
 

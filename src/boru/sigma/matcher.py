@@ -13,6 +13,7 @@ Values are compared as strings, case-insensitively, as the Sigma specification d
 
 from __future__ import annotations
 
+import base64
 import ipaddress
 import operator
 import re
@@ -25,8 +26,25 @@ Document = dict[str, Any]
 FieldMatcher = Callable[[Document], bool]
 
 SUPPORTED_MODIFIERS = frozenset(
-    {"contains", "startswith", "endswith", "all", "re", "cidr", "gt", "gte", "lt", "lte"}
+    {
+        "contains",
+        "startswith",
+        "endswith",
+        "all",
+        "re",
+        "cidr",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "base64",
+        "base64offset",
+        "windash",
+        "cased",
+        "exists",
+    }
 )
+_DASHES = ("-", "/", chr(0x2013), chr(0x2014), chr(0x2015))  # hyphen, slash, en/em/horizontal dash
 _NORMALIZED_FIELDS = (
     "event_type",
     "outcome",
@@ -104,6 +122,34 @@ def _wildcard_regex(pattern: str) -> str:
     return "".join(out)
 
 
+def _base64_offsets(text: str) -> list[str]:
+    """The three encodings of ``text`` at byte offsets 0, 1 and 2 inside a longer string.
+
+    Bytes at the edges depend on unknown neighbours, so they are trimmed, exactly as the
+    Sigma reference implementation does.
+    """
+    data = text.encode("utf-8")
+    out = []
+    for i in range(3):
+        encoded = base64.b64encode(b"\0" * i + data).decode("ascii")
+        start = (0, 2, 3)[i]
+        end = -(0, 3, 2)[(len(data) + i) % 3] or None
+        out.append(encoded[start:end])
+    return out
+
+
+def _transform(values: list[Any], modifiers: list[str]) -> list[Any]:
+    """Apply the value-transforming modifiers; each value may expand into alternatives."""
+    if "windash" in modifiers:
+        values = [v.replace("-", d) if isinstance(v, str) else v for v in values for d in _DASHES]
+        values = list(dict.fromkeys(values))
+    if "base64offset" in modifiers:
+        values = [enc for v in values for enc in _base64_offsets(str(v))]
+    elif "base64" in modifiers:
+        values = [base64.b64encode(str(v).encode("utf-8")).decode("ascii") for v in values]
+    return values
+
+
 def _string_test(value: Any, modifiers: list[str]) -> Callable[[Any], bool]:
     if value is None:
         return lambda actual: actual is None or actual == ""
@@ -155,7 +201,10 @@ def _string_test(value: Any, modifiers: list[str]) -> Callable[[Any], bool]:
         body = f"{body}.*"
     elif "endswith" in modifiers:
         body = f".*{body}"
-    rx = re.compile(f"^{body}$", re.IGNORECASE | re.DOTALL)
+    # base64 output is case-sensitive by nature.
+    case_sensitive = {"cased", "base64", "base64offset"} & set(modifiers)
+    flags = re.DOTALL if case_sensitive else re.IGNORECASE | re.DOTALL
+    rx = re.compile(f"^{body}$", flags)
     return lambda actual: actual is not None and rx.match(str(actual)) is not None
 
 
@@ -166,11 +215,26 @@ def compile_field(spec: str, expected: Any) -> FieldMatcher:
     unknown = [m for m in modifiers if m not in SUPPORTED_MODIFIERS]
     if unknown:
         raise MatchError(f"unsupported modifier(s) {unknown} on field '{name}'")
+    key = name.lower()
+    if "exists" in modifiers:
+        if modifiers != ["exists"] or not isinstance(expected, bool):
+            raise MatchError(
+                f"'exists' on field '{name}' takes true or false and no other modifier"
+            )
+
+        def present(doc: Document) -> bool:
+            return (doc.get(key) not in (None, "")) is expected
+
+        return present
     values = expected if isinstance(expected, list) else [expected]
     if not values:
         raise MatchError(f"field '{name}' has an empty value list")
+    if "base64offset" in modifiers and "contains" not in modifiers:
+        raise MatchError(f"'base64offset' on field '{name}' requires 'contains'")
+    if "all" in modifiers and {"windash", "base64offset"} & set(modifiers):
+        raise MatchError(f"'all' cannot be combined with expanding modifiers on '{name}'")
+    values = _transform(values, modifiers)
     tests = [_string_test(v, modifiers) for v in values]
-    key = name.lower()
     combine = all if "all" in modifiers else any
 
     def match(doc: Document) -> bool:
