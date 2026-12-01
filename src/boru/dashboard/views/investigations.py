@@ -11,6 +11,7 @@ from boru.investigation import InvestigationService
 ui.header("inv.title", "inv.subtitle")
 if not ui.require_data():
     st.stop()
+user = ui.require_login()
 
 url = data.db_url()
 incidents = data.incidents(url)
@@ -143,51 +144,58 @@ with tab_alerts:
     st.caption(t("common.engine_language"))
 
 with tab_work:
-    actor = st.text_input(
-        t("inv.your_name"), value=st.session_state.get("analyst", "analyst"), key="analyst"
-    )
-    c1, c2 = st.columns(2, gap="large")
-    with c1, st.form("status_form", clear_on_submit=True):
-        st.markdown(t("inv.change_status", status=theme.status_label(view.status.value)))
-        target = st.selectbox(
-            t("inv.new_status"),
-            [s.value for s in view.allowed_transitions],
-            format_func=theme.status_label,
-        )
-        comment = st.text_area(t("inv.comment"), placeholder=t("inv.comment_hint"), height=90)
-        if st.form_submit_button(t("inv.update_status"), type="primary"):
-            try:
-                with data.session() as s:
-                    InvestigationService(s).change_status(
-                        incident_id, target, actor=actor, comment=comment
-                    )
-                data.invalidate()
-                st.rerun()
-            except BoruError as exc:
-                st.error(str(exc))
-    with c2:
-        with st.form("note_form", clear_on_submit=True):
-            st.markdown(t("inv.add_note"))
-            body = st.text_area(t("inv.note"), height=90, placeholder=t("inv.note_hint"))
-            if st.form_submit_button(t("inv.add_note_button")):
+    if not ui.can_write(user):
+        st.info(t("auth.viewer_readonly"))
+    else:
+        if user is None:  # local single-user mode: the analyst types their name
+            actor = st.text_input(
+                t("inv.your_name"), value=st.session_state.get("analyst", "analyst"), key="analyst"
+            )
+        else:  # signed in: the audit trail records the authenticated account, not free text
+            actor = user.username
+            st.caption(t("auth.signed_in_as", user=user.username, role=t(f"role.{user.role}")))
+        c1, c2 = st.columns(2, gap="large")
+        with c1, st.form("status_form", clear_on_submit=True):
+            st.markdown(t("inv.change_status", status=theme.status_label(view.status.value)))
+            target = st.selectbox(
+                t("inv.new_status"),
+                [s.value for s in view.allowed_transitions],
+                format_func=theme.status_label,
+            )
+            comment = st.text_area(t("inv.comment"), placeholder=t("inv.comment_hint"), height=90)
+            if st.form_submit_button(t("inv.update_status"), type="primary"):
                 try:
                     with data.session() as s:
-                        InvestigationService(s).add_note(incident_id, author=actor, body=body)
+                        InvestigationService(s).change_status(
+                            incident_id, target, actor=actor, comment=comment
+                        )
                     data.invalidate()
                     st.rerun()
                 except BoruError as exc:
                     st.error(str(exc))
-        with st.form("assign_form", clear_on_submit=True):
-            st.markdown(t("inv.assign"))
-            assignee = st.text_input(t("inv.assignee_label"), value=view.assignee or "")
-            if st.form_submit_button(t("inv.save_assignment")):
-                try:
-                    with data.session() as s:
-                        InvestigationService(s).assign(incident_id, assignee, actor=actor)
-                    data.invalidate()
-                    st.rerun()
-                except BoruError as exc:
-                    st.error(str(exc))
+        with c2:
+            with st.form("note_form", clear_on_submit=True):
+                st.markdown(t("inv.add_note"))
+                body = st.text_area(t("inv.note"), height=90, placeholder=t("inv.note_hint"))
+                if st.form_submit_button(t("inv.add_note_button")):
+                    try:
+                        with data.session() as s:
+                            InvestigationService(s).add_note(incident_id, author=actor, body=body)
+                        data.invalidate()
+                        st.rerun()
+                    except BoruError as exc:
+                        st.error(str(exc))
+            with st.form("assign_form", clear_on_submit=True):
+                st.markdown(t("inv.assign"))
+                assignee = st.text_input(t("inv.assignee_label"), value=view.assignee or "")
+                if st.form_submit_button(t("inv.save_assignment")):
+                    try:
+                        with data.session() as s:
+                            InvestigationService(s).assign(incident_id, assignee, actor=actor)
+                        data.invalidate()
+                        st.rerun()
+                    except BoruError as exc:
+                        st.error(str(exc))
 
     if view.resolution:
         st.markdown(f"{t('inv.resolution')} {theme.esc(view.resolution)}")

@@ -15,6 +15,7 @@ PAGE_SIZE = 100
 ui.header("events.title", "events.subtitle")
 if not ui.require_data():
     st.stop()
+user = ui.require_login()
 
 url = data.db_url()
 lo, hi = data.bounds(url)

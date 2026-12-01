@@ -30,6 +30,39 @@ STRINGS: dict[str, dict[str, str]] = {
     "nav.investigations": {"tr": "İncelemeler", "en": "Investigations"},
     "nav.analytics": {"tr": "Analitik", "en": "Analytics"},
     "nav.reports": {"tr": "Raporlar", "en": "Reports"},
+    # ---- authentication -------------------------------------------------------------
+    "auth.title": {"tr": "Giriş yap", "en": "Sign in"},
+    "auth.username": {"tr": "Kullanıcı adı", "en": "Username"},
+    "auth.password": {"tr": "Parola", "en": "Password"},
+    "auth.login": {"tr": "Giriş", "en": "Sign in"},
+    "auth.failed": {
+        "tr": "Kullanıcı adı veya parola hatalı.",
+        "en": "Invalid username or password.",
+    },
+    "auth.signed_in_as": {
+        "tr": "Oturum: **{user}** ({role})",
+        "en": "Signed in as **{user}** ({role})",
+    },
+    "auth.logout": {"tr": "Çıkış yap", "en": "Sign out"},
+    "auth.local_mode": {
+        "tr": "Yerel mod: hesap tanımlı değil, giriş istenmiyor. Hesap açmak için "
+        "`uv run boru user add <ad>`.",
+        "en": "Local mode: no accounts exist, so no sign-in is required. Create one with "
+        "`uv run boru user add <name>`.",
+    },
+    "auth.no_accounts": {
+        "tr": "Giriş zorunlu ama hiç hesap yok. `uv run boru user add <ad>` ile bir hesap açın.",
+        "en": "Sign-in is required but no accounts exist. Create one with "
+        "`uv run boru user add <name>`.",
+    },
+    "auth.viewer_readonly": {
+        "tr": "Görüntüleyici rolündesiniz: inceleme durumunu değiştiremez, not ekleyemez, "
+        "rapor oluşturamazsınız.",
+        "en": "You have the viewer role: you can't change investigations, add notes or create "
+        "reports.",
+    },
+    "role.viewer": {"tr": "görüntüleyici", "en": "viewer"},
+    "role.analyst": {"tr": "analist", "en": "analyst"},
     # ---- common -----------------------------------------------------------------------
     "common.no_data": {
         "tr": "Henüz veri yüklenmedi. Sentetik örnek haftayı yüklemek için `uv run boru demo`, "

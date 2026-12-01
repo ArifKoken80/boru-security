@@ -56,6 +56,15 @@ with st.sidebar:
         key="lang",
         width="stretch",
     )
+    if st.session_state.get("auth_user"):
+        role = st.session_state.get("auth_role", "viewer")
+        st.caption(
+            t("auth.signed_in_as", user=st.session_state["auth_user"], role=t(f"role.{role}"))
+        )
+        if st.button(t("auth.logout"), icon=":material/logout:", width="stretch"):
+            st.session_state.pop("auth_user", None)
+            st.session_state.pop("auth_role", None)
+            st.rerun()
     if st.button(t("app.refresh"), icon=":material/refresh:", width="stretch"):
         data.invalidate()
         st.rerun()

@@ -9,6 +9,7 @@ from boru.dashboard.i18n import t
 ui.header("detections.title", "detections.subtitle")
 if not ui.require_data():
     st.stop()
+user = ui.require_login()
 
 url = data.db_url()
 alerts = data.alerts(url)

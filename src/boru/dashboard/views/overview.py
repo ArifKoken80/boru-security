@@ -9,6 +9,7 @@ from boru.storage.queries import EventFilter
 ui.header("overview.title", "overview.subtitle")
 if not ui.require_data():
     st.stop()
+user = ui.require_login()
 
 url = data.db_url()
 ov = data.overview(url)

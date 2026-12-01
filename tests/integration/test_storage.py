@@ -31,6 +31,7 @@ TABLES = {
     "investigation_notes",
     "investigation_history",
     "reports",
+    "users",
     "alembic_version",
 }
 
