@@ -67,6 +67,45 @@ jobs:
           name: coverage-xml
           path: coverage.xml
 
+  postgres:
+    name: Tests on PostgreSQL 16
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: boru
+          POSTGRES_PASSWORD: boru-ci-only
+          POSTGRES_DB: boru
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U boru"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway credentials for the CI service container only.
+      BORU_TEST_POSTGRES_URL: postgresql+psycopg://boru:boru-ci-only@localhost:5432/boru
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --locked --all-extras
+      - name: Run tests against PostgreSQL
+        run: uv run pytest -q
+      - name: End-to-end on PostgreSQL
+        env:
+          BORU_DATABASE_URL: postgresql+psycopg://boru:boru-ci-only@localhost:5432/boru
+        run: |
+          uv run boru demo --no-dashboard
+          uv run boru demo --no-dashboard
+          uv run boru incident list
+          uv run boru report summary --format md --out reports/summary.md
+
   docker:
     name: Docker image
     runs-on: ubuntu-latest
