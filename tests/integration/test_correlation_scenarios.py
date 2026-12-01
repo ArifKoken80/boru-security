@@ -18,6 +18,7 @@ EXPECTED_RULES = {
     "S6": ["BORU-AUTH-002"],
     "S7": ["BORU-ACCESS-001"],
     "S8": ["BORU-AUTH-002", "BORU-CORR-002"],
+    "S9": ["BORU-ADMIN-001", "BORU-AUTH-001", "BORU-CORR-002"],
 }
 
 
@@ -56,13 +57,20 @@ def test_deny_then_success_sequence_detected(analysis):
     assert alert.evidence["usernames"] == ["deniz.kaya"]
 
 
-def test_failures_then_success_only_for_s8(analysis):
+def test_failures_then_success_only_for_injected_scenarios(analysis):
     # Baseline typos are one failure followed by success (threshold is 3), even though the
-    # Windows log mirrors them; only the injected RDP scenario (S8) may trigger CORR-002.
-    (alert,) = [a for a in analysis.alerts if a.rule_id == "BORU-CORR-002"]
-    assert alert.entity_value == "selin.aydin"
-    assert alert.evidence["failure_count"] == 6
-    assert alert.evidence["success_from_new_ip"] is False  # same external IP throughout
+    # Windows log mirrors them; only the RDP (S8) and SSH (S9) scenarios may trigger CORR-002.
+    alerts = {a.entity_value: a for a in analysis.alerts if a.rule_id == "BORU-CORR-002"}
+    assert set(alerts) == {"selin.aydin", "deploy"}
+    assert alerts["selin.aydin"].evidence["failure_count"] == 6
+    assert alerts["deploy"].evidence["failure_count"] == 12
+
+
+def test_full_compromise_chain_is_one_critical_incident(analysis):
+    s9 = next(i for i in analysis.incidents if i.primary_entity_value == "deploy")
+    assert len(s9.rule_ids) == 3
+    assert analysis.risk[s9.incident_id].priority == "critical"
+    assert analysis.incidents[0] is s9  # first in the work queue
 
 
 def test_every_alert_belongs_to_exactly_one_incident(analysis):

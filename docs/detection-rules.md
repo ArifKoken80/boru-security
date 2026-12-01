@@ -153,7 +153,7 @@ deployments referencing many missing assets.
 `tests/integration/test_detection_scenarios.py` runs all rules on the sample week and
 checks two things:
 
-- **Recall:** each injected scenario (S1–S8) produces its expected alert(s).
+- **Recall:** each injected scenario (S1–S9) produces its expected alert(s).
 - **Precision:** every alert maps to an injected scenario. Benign baseline activity
   (occasional typos, nightly service-account logins, routine admin work, background
   perimeter denies) produces no alerts.
@@ -168,6 +168,7 @@ checks two things:
 | S6 unusual login time | AUTH-002 |
 | S7 repeated 403s | ACCESS-001 |
 | S8 failed RDP logons then success (Windows log) | AUTH-002 (the sequence itself is CORR-002) |
+| S9 SSH brute force, login, sudo privilege change (Linux syslog) | AUTH-001, ADMIN-001 (high: off-hours + sudo grant); the sequence is CORR-002 |
 
 These numbers describe behaviour on synthetic data built for this project. They are
 not a claim about detection performance on real-world traffic.

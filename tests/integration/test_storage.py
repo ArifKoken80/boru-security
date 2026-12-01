@@ -72,19 +72,19 @@ def loaded(session, sample_analysis):
 
 
 def test_save_counts(loaded, session, sample_analysis):
-    assert loaded.new_events == len(sample_analysis.pipeline.events) == 2258
-    assert loaded.new_alerts == len(sample_analysis.alerts) == 12
-    assert loaded.new_incidents == len(sample_analysis.incidents) == 8
-    assert count_events(session) == 2258
+    assert loaded.new_events == len(sample_analysis.pipeline.events) == 2335
+    assert loaded.new_alerts == len(sample_analysis.alerts) == 15
+    assert loaded.new_incidents == len(sample_analysis.incidents) == 9
+    assert count_events(session) == 2335
 
 
 def test_save_is_idempotent(loaded, session, sample_analysis):
     again = save_analysis(session, sample_analysis)
     session.commit()
     assert (again.new_events, again.new_alerts, again.new_incidents) == (0, 0, 0)
-    assert again.existing_events == 2258
-    assert again.updated_incidents == 8
-    assert count_events(session) == 2258
+    assert again.existing_events == 2335
+    assert again.updated_incidents == 9
+    assert count_events(session) == 2335
 
 
 def test_reanalysis_keeps_investigation_state(loaded, session, sample_analysis):
@@ -98,7 +98,7 @@ def test_reanalysis_keeps_investigation_state(loaded, session, sample_analysis):
 
 def test_every_incident_starts_new_with_history(loaded, session):
     rows = list(session.scalars(select(InvestigationRow)))
-    assert len(rows) == 8
+    assert len(rows) == 9
     assert {r.status for r in rows} == {"new"}
     assert all(r.history[0].action == "created" for r in rows)
 
@@ -185,7 +185,7 @@ def test_pagination_and_ordering(loaded, session):
 def test_list_incidents_by_risk(loaded, session):
     rows = list_incidents(session)
     assert [r.risk_score for r in rows] == sorted((r.risk_score for r in rows), reverse=True)
-    assert sum(r.alert_count for r in rows) == 12
+    assert sum(r.alert_count for r in rows) == 15
     assert list_incidents(session, status="resolved") == []
 
 
@@ -202,7 +202,7 @@ def test_incident_detail_round_trip(loaded, session, sample_analysis):
 
 
 def test_list_alerts_filters(loaded, session):
-    assert len(list_alerts(session)) == 12
+    assert len(list_alerts(session)) == 15
     assert {a.rule_id for a in list_alerts(session, severity="high")} >= {"BORU-AUTH-001"}
 
 

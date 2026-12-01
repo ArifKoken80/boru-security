@@ -177,7 +177,7 @@ def _sign_in(view: str, username: str, password: str) -> AppTest:
 def test_dashboard_requires_sign_in_once_accounts_exist(dashboard_db):
     at = AppTest.from_file(str(VIEWS / "overview.py"), default_timeout=60).run()
     assert [ti.label for ti in at.text_input] == ["Kullanıcı adı", "Parola"]
-    assert not any("2.258" in m.value for m in at.markdown)  # no data before sign-in
+    assert not any("2.335" in m.value for m in at.markdown)  # no data before sign-in
 
 
 def test_wrong_password_shows_generic_error(dashboard_db):
@@ -192,7 +192,7 @@ def test_unknown_user_gets_the_same_error(dashboard_db):
 
 def test_sign_in_shows_data(dashboard_db):
     at = _sign_in("overview", "analyst.a", GOOD)
-    assert any("2.258" in m.value for m in at.markdown)
+    assert any("2.335" in m.value for m in at.markdown)
 
 
 def test_viewer_is_read_only(dashboard_db):

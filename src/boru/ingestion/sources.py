@@ -17,12 +17,14 @@ class LogFormat(StrEnum):
     JSONL = "jsonl"
     JSON = "json"
     CSV = "csv"
+    SYSLOG = "syslog"
 
 
 FORMAT_EXTENSIONS: dict[LogFormat, frozenset[str]] = {
     LogFormat.JSONL: frozenset({".jsonl", ".ndjson"}),
     LogFormat.JSON: frozenset({".json"}),
     LogFormat.CSV: frozenset({".csv"}),
+    LogFormat.SYSLOG: frozenset({".log"}),
 }
 
 
@@ -65,6 +67,13 @@ KNOWN_SOURCES: dict[str, SourceSpec] = {
             timestamp_field="TimeCreated",
             required_fields=("TimeCreated", "EventID", "Computer"),
             description="Windows Security event log (one JSON object per event).",
+        ),
+        SourceSpec(
+            name="syslog",
+            format=LogFormat.SYSLOG,
+            timestamp_field="timestamp",
+            required_fields=("timestamp", "host", "program", "message"),
+            description="Linux syslog lines (rsyslog high-precision format), e.g. sshd and sudo.",
         ),
         SourceSpec(
             name="web",

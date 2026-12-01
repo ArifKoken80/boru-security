@@ -24,6 +24,7 @@ EXPECTED = {
     "S6": {"BORU-AUTH-002"},
     "S7": {"BORU-ACCESS-001"},
     "S8": {"BORU-AUTH-002"},  # the failure->success sequence is a correlation rule
+    "S9": {"BORU-AUTH-001", "BORU-ADMIN-001"},
 }
 SLACK = timedelta(minutes=5)
 

@@ -24,7 +24,8 @@ def loaded(session, sample_analysis):
 
 @pytest.fixture
 def top_incident(loaded):
-    return loaded.incidents[0].incident_id  # highest risk (S3)
+    # S3: denied probes then login (the assertions below are specific to it)
+    return next(i.incident_id for i in loaded.incidents if i.primary_entity_value == "192.0.2.77")
 
 
 # ---- content -------------------------------------------------------------------------
@@ -58,10 +59,10 @@ def test_incident_report_content(session, top_incident):
 
 def test_summary_report_numbers(session, loaded):
     report = build_summary_report(session, generated_by="t", now=NOW)
-    assert report.total_events == 2258
-    assert report.total_alerts == 12
-    assert len(report.incidents) == 8
-    assert sum(r.alerts for r in report.rules) == 12
+    assert report.total_events == 2335
+    assert report.total_alerts == 15
+    assert len(report.incidents) == 9
+    assert sum(r.alerts for r in report.rules) == 15
     assert report.period_start.tzinfo is not None
     assert "Detection Summary" in render_markdown(report)
     assert "Detection Summary" in render_html(report)
@@ -173,7 +174,9 @@ def test_cli_report(cli_db, tmp_path, capsys):
     assert main(["report", "summary", "--format", "html", "--out", str(out)]) == 0
     assert out.read_text(encoding="utf-8").startswith("<!doctype html>")
     assert main(["incident", "list"]) == 0
-    first_id = capsys.readouterr().out.splitlines()[-9].split()[0]
+    first_id = next(
+        line.split()[0] for line in capsys.readouterr().out.splitlines() if line.startswith("inc_")
+    )
     incident_md = tmp_path / "incident.md"
     assert main(["report", "incident", first_id, "--out", str(incident_md)]) == 0
     assert "BÖRÜ Incident Report" in incident_md.read_text(encoding="utf-8")

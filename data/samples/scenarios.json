@@ -108,6 +108,19 @@
         "selin.aydin"
       ],
       "expected_signal": "failed logins followed by successful login"
+    },
+    {
+      "id": "S9",
+      "name": "SSH brute force, then privilege escalation",
+      "description": "Twelve failed SSH passwords for one account from an external IP, a successful login, then sudo to join the sudo group and create a new account (Saturday night).",
+      "window_start": "2026-11-28T23:05:12+00:00",
+      "window_end": "2026-11-28T23:23:48+00:00",
+      "source_ip": "198.51.100.200",
+      "users": [
+        "deploy",
+        "sysupdate"
+      ],
+      "expected_signal": "brute force, failures followed by success, privileged changes"
     }
   ]
 }

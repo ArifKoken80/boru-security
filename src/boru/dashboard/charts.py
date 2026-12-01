@@ -241,7 +241,7 @@ def incident_timeline(events: pd.DataFrame, alerts: pd.DataFrame, height: int = 
                 marker={
                     "size": 9,
                     "color": _color(source),
-                    "symbol": "diamond" if source in theme.SOURCE_DASH else "circle",
+                    "symbol": theme.SOURCE_SYMBOL.get(source, "circle"),
                     "line": {"color": theme.BG, "width": 2},
                 },
                 customdata=part["description"],

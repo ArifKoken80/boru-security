@@ -15,6 +15,7 @@ from __future__ import annotations
 import codecs
 import csv
 import json
+import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -132,3 +133,49 @@ def read_csv(path: Path, required_fields: Sequence[str]) -> Iterator[ReadItem]:
         raise IngestionError(f"{path.name}: file is not valid UTF-8 ({exc.reason})") from None
     except csv.Error as exc:
         raise IngestionError(f"{path.name}: CSV parsing failed: {exc}") from None
+
+
+# rsyslog "high precision" file format (RSYSLOG_FileFormat), the default on modern
+# Linux distributions:  2026-11-28T23:10:41.123456+00:00 host program[pid]: message
+# Unlike the classic "Nov 28 23:10:41" format it carries the year and the UTC offset,
+# so timestamps are unambiguous.
+SYSLOG_LINE = re.compile(
+    r"^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2}))"
+    r"\s+(?P<host>\S+)"
+    r"\s+(?P<program>[A-Za-z0-9_.()/-]+?)(?:\[(?P<pid>\d+)\])?:"
+    r"\s?(?P<message>.*)$"
+)
+
+
+def read_syslog(path: Path) -> Iterator[ReadItem]:
+    """One syslog line per event. Lines in another format are reported, not dropped."""
+    with path.open("rb") as fh:
+        for number, line in enumerate(fh, start=1):
+            if number == 1 and line.startswith(codecs.BOM_UTF8):
+                line = line[len(codecs.BOM_UTF8) :]
+            try:
+                text = line.decode("utf-8").rstrip("\r\n")
+            except UnicodeDecodeError as exc:
+                yield ReadItem(
+                    number,
+                    repr(line[:200]),
+                    error=IssueKind.INVALID_ENCODING,
+                    message=f"line is not valid UTF-8: {exc.reason}",
+                )
+                continue
+            if not text.strip():
+                yield ReadItem(number, "", blank=True)
+                continue
+            match = SYSLOG_LINE.match(text)
+            if match is None:
+                yield ReadItem(
+                    number,
+                    text,
+                    error=IssueKind.PARSE_ERROR,
+                    message="not a high-precision syslog line "
+                    "(expected 'ISO-8601-timestamp host program[pid]: message')",
+                )
+                continue
+            fields = match.groupdict()
+            fields["pid"] = int(fields["pid"]) if fields["pid"] else None
+            yield ReadItem(number, text, value=fields)
