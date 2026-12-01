@@ -1,15 +1,219 @@
-# BÖRÜ
+<p align="center">
+  <img src="docs/images/logo.svg" alt="BÖRÜ emblem: a geometric wolf inside a shield" width="96">
+</p>
 
-**Security Event Analytics & Detection Platform** · *Observe. Detect. Protect.*
+<h1 align="center">BÖRÜ</h1>
 
-> 🚧 Work in progress. BÖRÜ is an educational, defensive security analytics project, not a replacement for a production SIEM.
+<p align="center">
+  <b>Security Event Analytics &amp; Detection Platform</b><br>
+  <i>Observe. Detect. Protect.</i>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ArifKoken80/boru-security/actions/workflows/ci.yml"><img src="https://github.com/ArifKoken80/boru-security/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB" alt="Python 3.12 | 3.13">
+  <img src="https://img.shields.io/badge/license-MIT-2cc5c5" alt="MIT license">
+</p>
+
+BÖRÜ ingests security logs, normalizes them into one event model, detects suspicious
+activity with explainable rules, correlates related alerts into incidents, ranks them with a
+transparent risk score, and gives an analyst a dashboard to investigate and report on them.
+
+The name means *wolf* in Old Turkic: an animal known for vigilance and for protecting its pack.
+
+> **Scope.** BÖRÜ is an educational, defensive security analytics project built to show how
+> SIEM and SOC tooling works end to end. It is **not** a replacement for a production SIEM.
+> All bundled data is synthetic. It contains no offensive capability.
+
+![Overview dashboard](docs/images/overview.png)
+
+## Contents
+
+[What it does](#what-it-does) · [Quick start](#quick-start) · [Screenshots](#screenshots) ·
+[Architecture](#architecture) · [Detection rules](#detection-rules) ·
+[Sample data](#sample-data) · [Testing](#testing) · [Security scope](#security-scope) ·
+[Documentation](#documentation) · [Roadmap](#roadmap)
+
+## What it does
+
+| Stage | What happens |
+|---|---|
+| **Ingest** | Reads JSONL, JSON and CSV. Every rejected record is reported with file, line and reason (bad JSON, missing field, invalid timestamp, duplicate). **Nothing is dropped silently.** |
+| **Normalize** | Maps each source to a common `NormalizedEvent` with a dotted taxonomy (`auth.login.failure`, `network.connection.denied`, …). Every event keeps a link to its raw record and source line. All times are converted to UTC. |
+| **Detect** | 7 configurable rules (brute force, password spraying, unusual login time, access-denial anomalies, off-hours admin activity, high event frequency, path enumeration). Each alert explains *why* it fired, lists its evidence events and suggests investigation steps. Rules are mapped to MITRE ATT&CK. |
+| **Correlate** | Sequence rules catch multi-stage patterns such as *firewall denies → successful login from the same IP*. Union-find grouping turns related alerts into incidents and records why each pair was linked. |
+| **Score** | An explainable 0–100 triage priority from 8 weighted factors. Every factor shows its observed value, weight and points, and the points add up to the score. |
+| **Investigate** | A state machine (new → investigating → resolved / false positive). Closing an incident requires a justification. Notes, assignment and an append-only audit trail. |
+| **Report** | Incident and summary reports in Markdown, self-contained HTML and JSON ([examples](docs/examples/)). |
 
 ## Quick start
 
+**With uv** (Python 3.12+):
+
 ```bash
+git clone https://github.com/ArifKoken80/boru-security.git
+cd boru-security
 uv sync --all-extras
-uv run boru info
-uv run pytest
+uv run boru demo            # loads the synthetic sample week, opens http://localhost:8501
 ```
 
-Full documentation will be added in later phases.
+**With Docker:**
+
+```bash
+docker compose up --build   # http://localhost:8501
+```
+
+**From the command line:**
+
+```bash
+uv run boru analyze -v                          # events → alerts → incidents, with explanations
+uv run boru incident list                       # work queue, highest risk first
+uv run boru incident show inc_2ff6              # details, evidence, timeline, history
+uv run boru incident status inc_2ff6 investigating --actor analyst.a
+uv run boru report incident inc_2ff6 --format html
+uv run boru ingest data/samples/auth_invalid.jsonl --source auth   # see validation at work
+```
+
+Run `uv run boru --help` for all commands. Your own **authorized** logs can be loaded with
+`uv run boru load path/to/file.jsonl:auth` (sources: `auth`, `firewall`, `web`).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Investigation view with risk breakdown](docs/images/investigations.png) | ![Incident timeline](docs/images/timeline.png) |
+| **Investigation:** why alerts were grouped, and each factor's share of the risk score | **Timeline:** 8 firewall denials, then a successful login; both alerts fire at that moment |
+| ![Analytics view](docs/images/analytics.png) | |
+| **Analytics:** daily volume by source, authentication failures by hour, top sources | |
+
+## Architecture
+
+```
+ JSONL / JSON / CSV ─► ingest ─► normalize ─► detect ──┐
+                         │           │      sequences ─┴─► correlate ─► score
+                         ▼           ▼                                   │
+                      issues      issues                SQLite (Alembic) ┤
+                                                                         ├─► investigate (CLI / dashboard)
+                                                                         └─► report (md / html / json)
+```
+
+| Component | Role |
+|---|---|
+| **BÖRÜ Core** | Ingestion, validation, normalization, pipeline |
+| **BÖRÜ Detect** | Rule engine and detection rules |
+| **BÖRÜ Trace** | Sequence rules, incident correlation, risk scoring |
+| **BÖRÜ Insight** | Streamlit + Plotly dashboard |
+| **BÖRÜ Report** | Report generation and export |
+
+Design principles: deterministic content-hash IDs (idempotent loading), UTC everywhere,
+pure detection logic with no I/O, fail-fast configuration, and explanations attached to
+every finding. See [docs/architecture.md](docs/architecture.md).
+
+**Stack:** Python 3.12 · Pydantic 2 · SQLAlchemy 2 · Alembic · SQLite (PostgreSQL-compatible
+design) · Streamlit · Plotly · pandas · pytest · Ruff · uv · Docker · GitHub Actions
+
+## Detection rules
+
+| Rule | Detects | ATT&CK |
+|---|---|---|
+| `BORU-AUTH-001` | ≥ 8 failed logins for one account within 10 min | T1110.001 |
+| `BORU-AUTH-002` | Successful login far from the user's own usual hours | T1078 |
+| `BORU-AUTH-003` | One IP failing on ≥ 5 different accounts within 30 min (spraying) | T1110.003 |
+| `BORU-ACCESS-001` | ≥ 10 HTTP 401/403 for one user or IP within 15 min | T1083 |
+| `BORU-ADMIN-001` | Off-hours admin actions or grants to privileged groups | T1098, T1136 |
+| `BORU-FREQ-001` | ≥ 40 events from one IP within 5 min | T1595 |
+| `BORU-RES-001` | Errors on ≥ 15 distinct web paths within 10 min (enumeration) | T1595.003 |
+| `BORU-CORR-001` | Firewall denies, then a successful login from the same IP | T1046, T1078 |
+| `BORU-CORR-002` | Several failed logins, then success for the same account | T1110, T1078 |
+
+Thresholds live in [`config/rules.yaml`](config/rules.yaml). Rationale, known false
+positives and tuning advice are in [docs/detection-rules.md](docs/detection-rules.md).
+
+## Sample data
+
+`data/samples/` holds a deterministic, **fully synthetic** week (2 076 events) from three
+sources that deliberately use different field names and timestamp formats:
+
+- `auth.jsonl`: ISO timestamps in UTC
+- `firewall.csv`: timestamps without a time zone
+- `web_access.json`: local time, +03:00
+
+The week contains benign baseline activity (password typos, a nightly service-account
+login, routine admin work, Internet background noise) and seven injected scenarios: brute
+force, password spraying, denied probes followed by a login, off-hours privilege grants, web
+path enumeration, an unusual login time, and repeated access denials.
+
+The ground truth lives in a separate `scenarios.json` that the detection engine never sees.
+Tests use it to check that:
+
+- every scenario is detected,
+- the benign baseline produces **no** alerts,
+- the 10 resulting alerts form 7 incidents, one per scenario.
+
+These results describe synthetic data designed for this project, not detection performance
+on real traffic.
+
+All IP addresses come from private (RFC 1918) or documentation (RFC 5737) ranges, so no real
+host or organization is referenced; a test enforces this.
+
+## Testing
+
+```bash
+uv run pytest --cov
+```
+
+The suite contains unit tests for parsing, validation, normalization, each rule (positive
+and negative cases), correlation, scoring, storage, migrations, the investigation workflow,
+reporting, the CLI, and headless tests of every dashboard view. It also contains
+ground-truth scenario tests for detection quality.
+
+CI runs everything on Linux (Python 3.12, 3.13) and Windows, builds and smoke-tests the
+Docker image, and fails if branch coverage drops below 90%.
+
+## Security scope
+
+BÖRÜ is strictly defensive. It analyses logs you already have. It does not scan networks,
+collect credentials or execute anything against other systems.
+
+Security measures in the project itself:
+
+- **Log content is treated as untrusted input.** The dashboard and HTML reports escape all
+  log-derived text. HTML reports carry a strict Content-Security-Policy and make no external
+  requests.
+- **Queries are parameterized.** Free-text search is escaped, and page sizes are capped.
+- **Configuration is validated at startup.** Database schemas are version-checked.
+- **The Docker image runs as a non-root user.** Docker Compose binds the dashboard to
+  `127.0.0.1` only, because the dashboard has no authentication.
+- **The repository contains no secrets, real logs or personal data.**
+
+Alerts are risk indicators for investigation, not proof of compromise. The risk score is a
+heuristic priority, not a probability.
+
+## Documentation
+
+| Document | Covers |
+|---|---|
+| [Architecture](docs/architecture.md) | Components, data flow, design principles, limitations |
+| [Normalization](docs/normalization.md) | Event model and mapping decisions |
+| [Detection rules](docs/detection-rules.md) | Every rule: logic, evidence, false positives, tuning |
+| [Correlation](docs/correlation.md) | Sequence rules and incident grouping algorithm |
+| [Risk scoring](docs/risk-scoring.md) | Factors, weights, results, limitations |
+| [Data model](docs/data-model.md) | Schema, integrity, indexes, migrations, workflow |
+| [Reporting](docs/reporting.md) | Report formats and output security |
+| [Development guide](docs/development.md) | Setup, commands, conventions, schema changes |
+| [Sample data](data/samples/README.md) | Datasets, address plan, scenarios |
+
+## Roadmap
+
+- [ ] Additional log sources (Windows Event Log, syslog, DNS) through new mappers
+- [ ] Sigma rule import for a subset of detection logic
+- [ ] Streaming ingestion with incremental incident updates
+- [ ] Allow-list for shared IPs (NAT, jump hosts) in correlation
+- [ ] Dashboard authentication and per-analyst identity
+- [ ] PostgreSQL in CI (`JSONB` columns, integration tests)
+- [ ] Learning factor weights from labelled incident history while keeping them explainable
+- [ ] PDF report renderer
+
+## License
+
+[MIT](LICENSE)

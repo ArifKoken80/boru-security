@@ -213,19 +213,20 @@ def incident_timeline(events: pd.DataFrame, alerts: pd.DataFrame, height: int = 
                 hovertemplate="%{x|%H:%M:%S}<br>%{customdata}<extra></extra>",
             )
         )
-    for _, alert in alerts.iterrows():
-        fig.add_vline(
-            x=alert["detected_at"], line={"color": theme.MUTED, "width": 1, "dash": "dot"}
-        )
-        fig.add_annotation(
-            x=alert["detected_at"],
-            y=1.0,
-            yref="paper",
-            text=alert["rule_id"],
-            showarrow=False,
-            font={"color": theme.MUTED, "size": 10},
-            yanchor="bottom",
-            textangle=-20,
-        )
-    fig.update_layout(margin={"t": 60})
+    # Alerts detected at the same instant share one marker and one label; separate labels
+    # would be drawn on top of each other and become unreadable.
+    if not alerts.empty:
+        for detected_at, group in alerts.groupby("detected_at", sort=True):
+            fig.add_vline(x=detected_at, line={"color": theme.MUTED, "width": 1, "dash": "dot"})
+            fig.add_annotation(
+                x=detected_at,
+                y=1.0,
+                yref="paper",
+                text=" · ".join(sorted(group["rule_id"])),
+                showarrow=False,
+                font={"color": theme.MUTED, "size": 10},
+                yanchor="bottom",
+                xanchor="right",
+            )
+    fig.update_layout(margin={"t": 40})
     return theme.style_figure(fig, height=height)

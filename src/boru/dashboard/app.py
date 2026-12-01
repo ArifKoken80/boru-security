@@ -37,7 +37,6 @@ page = st.navigation(
 )
 
 with st.sidebar:
-    st.divider()
     if st.button("Refresh data", icon=":material/refresh:", width="stretch"):
         data.invalidate()
         st.rerun()
