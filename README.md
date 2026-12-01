@@ -1,26 +1,29 @@
 <p align="center">
-  <img src="docs/images/logo.svg" alt="BÖRÜ emblem: a geometric wolf inside a shield" width="96">
-</p>
-
-<h1 align="center">BÖRÜ</h1>
-
-<p align="center">
-  <b>Security Event Analytics &amp; Detection Platform</b><br>
-  <i>Observe. Detect. Protect.</i>
+  <img src="docs/images/banner.svg" alt="BÖRÜ: Security Event Analytics and Detection Platform. A faceted grey wolf head on a red shield." width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/ArifKoken80/boru-security/actions/workflows/ci.yml"><img src="https://github.com/ArifKoken80/boru-security/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB" alt="Python 3.12 | 3.13">
+  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12 | 3.13">
+  <img src="https://img.shields.io/badge/detection-Sigma%20v2-E30A17" alt="Sigma v2 rules and correlations">
+  <img src="https://img.shields.io/badge/ATT%26CK-mapped-E30A17" alt="MITRE ATT&amp;CK mapped">
+  <img src="https://img.shields.io/badge/PostgreSQL%2016%20%7C%20SQLite-tested-336791?logo=postgresql&amp;logoColor=white" alt="PostgreSQL 16 and SQLite tested in CI">
   <img src="https://img.shields.io/badge/license-MIT-2cc5c5" alt="MIT license">
+</p>
+
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#screenshots"><b>Screenshots</b></a> ·
+  <a href="docs/sigma.md"><b>Sigma</b></a> ·
+  <a href="docs/architecture.md"><b>Architecture</b></a>
 </p>
 
 BÖRÜ ingests security logs, normalizes them into one event model, detects suspicious
 activity with explainable rules, correlates related alerts into incidents, ranks them with a
 transparent risk score, and gives an analyst a dashboard to investigate and report on them.
 
-*Börü* means **wolf** in Old Turkic. The emblem is **Asena**, the she-wolf of the Old Turkic
-origin legend, drawn howling inside a shield in the red and white of the Turkish flag.
+*Börü* means **wolf** in Old Turkic. The emblem is the **grey wolf** of the Turkic legends,
+drawn as a faceted head on a shield in the red and white of the Turkish flag.
 
 > **Scope.** BÖRÜ is an educational, defensive security analytics project built to show how
 > SIEM and SOC tooling works end to end. It is **not** a replacement for a production SIEM.
@@ -103,7 +106,10 @@ Screenshots show the Turkish interface (the default); switch to English in the s
 **Asena.** In the Old Turkic origin legend, a she-wolf named Asena raised the only survivor of
 a destroyed tribe and became the ancestor of the Ashina, the ruling clan of the Göktürks. In the
 Ergenekon legend, a grey wolf leads the Turks out of the mountains. A wolf that watches, guides
-and protects fits a defensive security tool, which is why the project carries her name and image.
+and protects fits a defensive security tool, which is why the project carries its name and image.
+The emblem is generated from code by [`scripts/make_brand.py`](scripts/make_brand.py), so every
+facet and colour is reviewable. The banner's motion is pure SVG/CSS and stops when the viewer
+asks for reduced motion.
 
 **Colours.** The interface uses the red (`#E30A17`) and white of the Turkish flag on a neutral
 charcoal surface:
@@ -122,13 +128,21 @@ that they match MITRE ATT&CK terminology and can be shared as-is.
 
 ## Architecture
 
-```
- JSONL / JSON / CSV ─► ingest ─► normalize ─► detect ──┐
-                         │           │      sequences ─┴─► correlate ─► score
-                         ▼           ▼                                   │
-                      issues      issues                SQLite (Alembic) ┤
-                                                                         ├─► investigate (CLI / dashboard)
-                                                                         └─► report (md / html / json)
+```mermaid
+flowchart LR
+    src["Logs<br/>auth · firewall · web<br/>windows · syslog"] --> ingest[Ingest]
+    ingest --> norm[Normalize]
+    ingest -. rejected records .-> issues[(Ingest issues)]
+    norm --> detect["Detect<br/>built-in + Sigma"]
+    norm --> seq["Sequences<br/>CORR + Sigma correlations"]
+    detect --> corr[Correlate]
+    seq --> corr
+    corr --> score[Risk score]
+    score --> db[("SQLite / PostgreSQL")]
+    db --> ui["Investigate<br/>CLI · dashboard"]
+    db --> rep["Report<br/>md · html · json"]
+    classDef red fill:#e30a17,stroke:#9e0711,color:#fff
+    class detect,seq,corr,score red
 ```
 
 | Component | Role |
