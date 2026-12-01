@@ -1,0 +1,17 @@
+# Run BÖRÜ locally:  docker compose up --build   ->  http://localhost:8501
+services:
+  boru:
+    build: .
+    image: boru-security:local
+    ports:
+      # Bound to the loopback interface only: the dashboard has no authentication,
+      # so it must not be reachable from the rest of the network.
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - boru-data:/app/var
+    environment:
+      BORU_LOG_LEVEL: INFO
+    restart: unless-stopped
+
+volumes:
+  boru-data:

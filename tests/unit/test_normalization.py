@@ -234,3 +234,24 @@ def test_clean_username_and_to_int():
     assert clean_username(" Admin ") == "admin"
     assert to_int(" 443 ", "p", 0, 65535) == 443
     assert to_int("", "p", 0, 1) is None
+
+
+def test_unregistered_source_is_a_configuration_error():
+    from boru.core.exceptions import ConfigurationError
+
+    with pytest.raises(ConfigurationError, match="no mapper registered"):
+        normalize_record(record("syslog", msg="x"))
+
+
+def test_model_validation_error_becomes_mapping_error(monkeypatch):
+    # A mapper that produces a value the model rejects (port out of range) must surface as a
+    # readable MappingError naming the field, not as a raw pydantic traceback.
+    from boru.normalization import mappers
+    from boru.normalization.mappers import build_event
+
+    def bad_mapper(rec):
+        return build_event(rec, EventType.WEB_REQUEST_SUCCESS, description="x", source_port=70000)
+
+    monkeypatch.setitem(mappers.MAPPERS, "web", bad_mapper)
+    with pytest.raises(MappingError, match="source_port"):
+        normalize_record(web())

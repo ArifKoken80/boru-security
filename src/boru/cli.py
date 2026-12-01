@@ -8,13 +8,18 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from boru import __version__
 from boru.core.config import get_settings
 from boru.core.exceptions import BoruError, ConfigurationError
 from boru.core.logging import configure_logging, get_logger
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 BANNER = "BÖRÜ — Security Event Analytics & Detection Platform · Observe. Detect. Protect."
 
@@ -183,12 +188,19 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     return 1 if result.rule_errors or result.pipeline.failed_files else 0
 
 
-def _session_factory():
+@contextmanager
+def _db_session() -> Iterator[Session]:
+    """One transactional session on a fresh engine that is always disposed afterwards."""
     from boru.storage import migrate
-    from boru.storage.db import create_db_engine, make_session_factory
+    from boru.storage.db import create_db_engine, make_session_factory, session_scope
 
     migrate.ensure_current()
-    return make_session_factory(create_db_engine())
+    engine = create_db_engine()
+    try:
+        with session_scope(make_session_factory(engine)) as session:
+            yield session
+    finally:
+        engine.dispose()
 
 
 def _cmd_db(args: argparse.Namespace) -> int:
@@ -208,13 +220,12 @@ def _cmd_load(args: argparse.Namespace) -> int:
     from boru.core.analysis import analyze_files
     from boru.core.pipeline import sample_inputs
     from boru.storage import migrate
-    from boru.storage.db import session_scope
     from boru.storage.repository import save_analysis
 
     migrate.upgrade()
     inputs = [_parse_input(s) for s in args.inputs] or sample_inputs(get_settings().samples_dir)
     result = analyze_files(inputs, args.rules)
-    with session_scope(_session_factory()) as session:
+    with _db_session() as session:
         s = save_analysis(session, result)
     print(
         f"Loaded into {get_settings().database_url}\n"
@@ -227,10 +238,9 @@ def _cmd_load(args: argparse.Namespace) -> int:
 
 def _cmd_incident(args: argparse.Namespace) -> int:
     from boru.investigation import InvestigationService
-    from boru.storage.db import session_scope
     from boru.storage.queries import get_incident_detail, list_incidents, resolve_incident_id
 
-    with session_scope(_session_factory()) as session:
+    with _db_session() as session:
         if args.incident_command == "list":
             rows = list_incidents(session, status=args.status)
             print(f"{'id':<14}{'risk':>6}  {'priority':<9}{'status':<16}{'alerts':>6}  title")
@@ -286,7 +296,7 @@ def _cmd_incident(args: argparse.Namespace) -> int:
     return 0
 
 
-def _launch_dashboard(port: int) -> int:
+def _launch_dashboard(port: int, address: str = "localhost") -> int:
     import subprocess
 
     from boru.core.config import PROJECT_ROOT
@@ -298,9 +308,19 @@ def _launch_dashboard(port: int) -> int:
             "dashboard dependencies are not installed: run `uv sync --all-extras`"
         ) from None
     app = Path(__file__).parent / "dashboard" / "app.py"
-    print(f"Starting BÖRÜ Insight on http://localhost:{port}  (Ctrl+C to stop)")
+    print(f"Starting BÖRÜ Insight on http://{address}:{port}  (Ctrl+C to stop)")
     # cwd=PROJECT_ROOT so Streamlit picks up .streamlit/config.toml (theme).
-    cmd = [sys.executable, "-m", "streamlit", "run", str(app), "--server.port", str(port)]
+    cmd = [
+        sys.executable,
+        "-m",
+        "streamlit",
+        "run",
+        str(app),
+        "--server.port",
+        str(port),
+        "--server.address",
+        address,
+    ]
     try:
         return subprocess.call(cmd, cwd=PROJECT_ROOT)
     except KeyboardInterrupt:
@@ -308,7 +328,7 @@ def _launch_dashboard(port: int) -> int:
 
 
 def _cmd_dashboard(args: argparse.Namespace) -> int:
-    return _launch_dashboard(args.port)
+    return _launch_dashboard(args.port, args.address)
 
 
 def _cmd_demo(args: argparse.Namespace) -> int:
@@ -316,15 +336,14 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     status = _cmd_load(argparse.Namespace(inputs=[], rules=None))
     if status != 0 or args.no_dashboard:
         return status
-    return _launch_dashboard(args.port)
+    return _launch_dashboard(args.port, args.address)
 
 
 def _cmd_report(args: argparse.Namespace) -> int:
     from boru.reporting import generate_report, get_report, list_reports
-    from boru.storage.db import session_scope
     from boru.storage.queries import resolve_incident_id
 
-    with session_scope(_session_factory()) as session:
+    with _db_session() as session:
         if args.report_command == "list":
             for r in list_reports(session):
                 print(
@@ -445,10 +464,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     dash = sub.add_parser("dashboard", help="Start the BÖRÜ Insight dashboard.")
     dash.add_argument("--port", type=int, default=8501)
+    dash.add_argument(
+        "--address",
+        default="localhost",
+        help="Interface to listen on (default: localhost; use 0.0.0.0 in containers).",
+    )
     dash.set_defaults(func=_cmd_dashboard)
 
     demo = sub.add_parser("demo", help="Load the sample week and open the dashboard.")
     demo.add_argument("--port", type=int, default=8501)
+    demo.add_argument(
+        "--address",
+        default="localhost",
+        help="Interface to listen on (default: localhost; use 0.0.0.0 in containers).",
+    )
     demo.add_argument("--no-dashboard", action="store_true", help="Only load the data.")
     demo.set_defaults(func=_cmd_demo)
     return parser

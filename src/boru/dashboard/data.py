@@ -36,7 +36,12 @@ def db_url() -> str:
     return get_settings().database_url
 
 
-@st.cache_resource(show_spinner=False)
+def _dispose(factory: sessionmaker[Session]) -> None:
+    factory.kw["bind"].dispose()
+
+
+# on_release closes the connection pool when the cached factory is evicted or cleared.
+@st.cache_resource(show_spinner=False, on_release=_dispose)
 def _factory(url: str) -> sessionmaker[Session]:
     return make_session_factory(create_db_engine(url))
 
