@@ -4,8 +4,9 @@ services:
     build: .
     image: boru-security:local
     ports:
-      # Bound to the loopback interface only: the dashboard has no authentication,
-      # so it must not be reachable from the rest of the network.
+      # Bound to the loopback interface only. Create accounts with:
+      #   docker compose exec boru boru user add <name>
+      # and put TLS / a reverse proxy in front before exposing it to a network.
       - "127.0.0.1:8501:8501"
     volumes:
       - boru-data:/app/var

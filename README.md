@@ -46,6 +46,7 @@ origin legend, drawn howling inside a shield in the red and white of the Turkish
 | **Score** | An explainable 0–100 triage priority from 8 weighted factors. Every factor shows its observed value, weight and points, and the points add up to the score. |
 | **Investigate** | A state machine (new → investigating → resolved / false positive). Closing an incident requires a justification. Notes, assignment and an append-only audit trail. |
 | **Report** | Incident and summary reports in Markdown, self-contained HTML and JSON ([examples](docs/examples/)). |
+| **Access control** | Dashboard sign-in with scrypt-hashed passwords, `viewer` / `analyst` roles, account lockout. Every investigation change is attributed to the signed-in account. |
 
 ## Quick start
 
@@ -62,6 +63,13 @@ uv run boru demo            # loads the synthetic sample week, opens http://loca
 
 ```bash
 docker compose up --build   # http://localhost:8501
+```
+
+**Accounts** (optional: without any account the dashboard runs in local single-user mode):
+
+```bash
+uv run boru user add analyst.a                  # password is prompted, never an argument
+uv run boru user add lead.b --role viewer
 ```
 
 **From the command line:**
@@ -209,8 +217,19 @@ Security measures in the project itself:
   requests.
 - **Queries are parameterized.** Free-text search is escaped, and page sizes are capped.
 - **Configuration is validated at startup.** Database schemas are version-checked.
+- **Dashboard accounts.**
+  - Passwords are hashed with scrypt (memory-hard, per-user salt) and compared in constant time.
+  - Passwords are never accepted as command-line arguments.
+  - Five failed sign-ins lock an account for 15 minutes.
+  - The error message is identical for unknown users, wrong passwords and locked accounts.
+    A dummy hash is computed for unknown users, so response time does not reveal which
+    accounts exist.
+  - The `viewer` role is read-only.
+  - The audit trail records the signed-in account, not a typed name.
 - **The Docker image runs as a non-root user.** Docker Compose binds the dashboard to
-  `127.0.0.1` only, because the dashboard has no authentication.
+  `127.0.0.1` only. A Streamlit sign-in is not a substitute for TLS or a reverse proxy
+  on an untrusted network.
+- **Secrets are not echoed.** The CLI masks database passwords in its output.
 - **The repository contains no secrets, real logs or personal data.**
 
 Alerts are risk indicators for investigation, not proof of compromise. The risk score is a
@@ -237,7 +256,8 @@ heuristic priority, not a probability.
 - [ ] Sigma rule import for a subset of detection logic
 - [ ] Streaming ingestion with incremental incident updates
 - [x] Shared-IP list (NAT, jump hosts) excluded from incident linking
-- [ ] Dashboard authentication and per-analyst identity
+- [x] Dashboard sign-in, roles and per-analyst identity in the audit trail
+- [ ] Single sign-on (OIDC) and persistent sessions
 - [x] PostgreSQL 16 in CI (full database test suite)
 - [ ] `JSONB` columns and GIN indexes on PostgreSQL
 - [ ] Learning factor weights from labelled incident history while keeping them explainable

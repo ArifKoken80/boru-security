@@ -38,7 +38,8 @@ detection_rules 1───* alerts *───* events            (alert_events: 
 | `investigations` | `id`; unique `incident_id` | Status, assignee, resolution, opened/updated/closed timestamps |
 | `investigation_notes` | `id` | Analyst notes |
 | `investigation_history` | `id` | Append-only audit trail of every change |
-| `reports` | `id` | Generated reports (Phase 9) |
+| `reports` | `id` | Generated reports (kind, format, author, content) |
+| `users` | `id`; unique `username` | Dashboard accounts: scrypt hash, role (`viewer` / `analyst`, CHECK constraint), active flag, failed attempts, lockout time, last sign-in |
 
 ## Integrity
 

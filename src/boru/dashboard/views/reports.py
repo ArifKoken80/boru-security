@@ -12,6 +12,7 @@ FORMAT_LABELS = {"md": "Markdown", "html": "HTML", "json": "JSON"}
 ui.header("reports.title", "reports.subtitle")
 if not ui.require_data():
     st.stop()
+user = ui.require_login()
 
 url = data.db_url()
 incidents = data.incidents(url)
@@ -31,10 +32,18 @@ with st.container(border=True):
     else:
         c2.markdown(t("reports.summary_hint"))
     fmt = c3.selectbox(t("reports.format"), list(FORMAT_LABELS), format_func=FORMAT_LABELS.get)
-    author = c3.text_input(t("reports.author"), value=st.session_state.get("analyst", "analyst"))
+    if user is None:
+        author = c3.text_input(
+            t("reports.author"), value=st.session_state.get("analyst", "analyst")
+        )
+    else:
+        author = user.username
+        c3.caption(t("auth.signed_in_as", user=user.username, role=t(f"role.{user.role}")))
     st.caption(t("reports.language_note"))
 
-    if st.button(t("reports.generate"), type="primary", icon=":material/description:"):
+    if not ui.can_write(user):
+        st.info(t("auth.viewer_readonly"))
+    elif st.button(t("reports.generate"), type="primary", icon=":material/description:"):
         try:
             with data.session() as s:
                 report = generate_report(s, kind, fmt, created_by=author, incident_id=incident_id)

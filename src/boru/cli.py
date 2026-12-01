@@ -296,6 +296,46 @@ def _cmd_incident(args: argparse.Namespace) -> int:
     return 0
 
 
+def _read_new_password(args: argparse.Namespace) -> str:
+    """Never take a password as an argument: it would end up in shell history."""
+    import getpass
+
+    if args.password_stdin:
+        return sys.stdin.readline().rstrip("\r\n")
+    first = getpass.getpass("New password: ")
+    if first != getpass.getpass("Repeat password: "):
+        raise ConfigurationError("passwords do not match")
+    return first
+
+
+def _cmd_user(args: argparse.Namespace) -> int:
+    from boru.auth import UserService
+
+    with _db_session() as session:
+        users = UserService(session)
+        if args.user_command == "add":
+            user = users.create(args.username, _read_new_password(args), args.role)
+            print(f"Created {user.username} ({user.role})")
+        elif args.user_command == "list":
+            rows = users.list()
+            print(f"{'username':<24}{'role':<10}{'active':<8}{'last login (UTC)':<20}")
+            for r in rows:
+                last = f"{r.last_login_at:%Y-%m-%d %H:%M}" if r.last_login_at else "-"
+                active = "yes" if r.is_active else "no"
+                print(f"{r.username:<24}{r.role:<10}{active:<8}{last:<20}")
+            print(f"\n{len(rows)} user(s).")
+        elif args.user_command == "passwd":
+            users.set_password(args.username, _read_new_password(args))
+            print(f"Password changed for {args.username}; lockout cleared.")
+        elif args.user_command in ("disable", "enable"):
+            users.set_active(args.username, args.user_command == "enable")
+            print(f"{args.username} {args.user_command}d.")
+        elif args.user_command == "role":
+            users.set_role(args.username, args.role)
+            print(f"{args.username} is now {args.role}.")
+    return 0
+
+
 def _launch_dashboard(port: int, address: str = "localhost") -> int:
     import subprocess
 
@@ -461,6 +501,23 @@ def build_parser() -> argparse.ArgumentParser:
     get.add_argument("report_id", type=int)
     get.add_argument("--out")
     rep.set_defaults(func=_cmd_report)
+
+    usr = sub.add_parser("user", help="Manage dashboard accounts.")
+    usr_sub = usr.add_subparsers(dest="user_command", required=True)
+    add = usr_sub.add_parser("add", help="Create an account (password is prompted).")
+    add.add_argument("username")
+    add.add_argument("--role", choices=["viewer", "analyst"], default="analyst")
+    add.add_argument("--password-stdin", action="store_true", help="Read the password from stdin.")
+    usr_sub.add_parser("list", help="List accounts.")
+    pw = usr_sub.add_parser("passwd", help="Set a new password (also clears a lockout).")
+    pw.add_argument("username")
+    pw.add_argument("--password-stdin", action="store_true", help="Read the password from stdin.")
+    for name in ("disable", "enable"):
+        usr_sub.add_parser(name, help=f"{name.capitalize()} an account.").add_argument("username")
+    rl = usr_sub.add_parser("role", help="Change an account's role.")
+    rl.add_argument("username")
+    rl.add_argument("role", choices=["viewer", "analyst"])
+    usr.set_defaults(func=_cmd_user)
 
     dash = sub.add_parser("dashboard", help="Start the BÖRÜ Insight dashboard.")
     dash.add_argument("--port", type=int, default=8501)

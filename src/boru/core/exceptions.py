@@ -50,3 +50,7 @@ class SchemaMissingError(StorageError):
 
 class SchemaOutdatedError(StorageError):
     """The database schema is older than the code expects."""
+
+
+class AuthError(BoruError):
+    """A user-account operation was rejected (invalid username, weak password, …)."""

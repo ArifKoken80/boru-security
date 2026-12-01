@@ -12,7 +12,7 @@ on its own and the whole flow can be tested end to end.
 | **BÖRÜ Detect** | `detection` | Seven configurable, explainable detection rules; rule engine with fail-fast config and per-rule isolation |
 | **BÖRÜ Trace** | `correlation`, `scoring` | Multi-stage sequence rules; alert-to-incident grouping; explainable risk scoring |
 | **Persistence & workflow** | `storage`, `investigation` | SQLAlchemy models, Alembic migrations, idempotent loading, queries; investigation state machine with audit trail |
-| **BÖRÜ Insight** | `dashboard` | Streamlit dashboard (Turkish / English interface): overview, events, detections, investigations, analytics, reports |
+| **BÖRÜ Insight** | `dashboard`, `auth` | Streamlit dashboard (Turkish / English interface) with sign-in and roles: overview, events, detections, investigations, analytics, reports |
 | **BÖRÜ Report** | `reporting` | Incident and summary reports in Markdown, HTML and JSON |
 
 ## Data flow
@@ -99,6 +99,7 @@ rejected at startup with a clear message.
 - **Shared IPs must be declared.** NAT gateways and jump hosts carry many users' activity
   under one IP. Networks listed in `correlation.shared_ips` are excluded from linking;
   undeclared ones can still over-link (see [correlation](correlation.md)).
-- **No authentication on the dashboard.** It is meant for local use. The Docker Compose
-  file binds it to `127.0.0.1` only.
+- **Sign-in is session-based.** Accounts, roles and lockout are built in, but there is no
+  SSO and a browser refresh signs the user out. Use TLS or a reverse proxy before exposing
+  the dashboard beyond `127.0.0.1`.
 - **SQLite by default.** PostgreSQL 16 is tested in CI; other databases are not.

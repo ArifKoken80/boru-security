@@ -37,6 +37,11 @@ class Settings(BaseSettings):
         default=False, description="Emit logs as JSON lines (useful in containers/CI)."
     )
 
+    dashboard_auth: Literal["auto", "required"] = Field(
+        default="auto",
+        description="auto: login is required once any user exists (local single-user mode "
+        "until then); required: always require login.",
+    )
     ui_language: Literal["tr", "en"] = Field(
         default="tr", description="Default dashboard language (viewers can switch)."
     )

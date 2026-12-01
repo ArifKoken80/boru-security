@@ -31,6 +31,8 @@ uv run boru info              # prints the resolved configuration
 | Dashboard only | `uv run boru dashboard` |
 | Analyze without storing | `uv run boru analyze -v` |
 | Regenerate synthetic samples | `uv run boru generate-samples` |
+| Create a dashboard account | `uv run boru user add <name> [--role viewer]` |
+| List / disable / reset accounts | `uv run boru user list`, `user disable <name>`, `user passwd <name>` |
 
 CI runs `ruff check`, `ruff format --check` and `pytest --cov` on Linux (Python 3.12 and
 3.13) and Windows (Python 3.12), runs the database tests again on PostgreSQL 16, runs an end-to-end CLI smoke test, and builds and
@@ -47,6 +49,7 @@ defaults (`src/boru/core/config.py`). Copy `.env.example` to start.
 | `BORU_LOG_LEVEL` | `INFO` | `DEBUG` … `CRITICAL` |
 | `BORU_LOG_JSON` | `false` | JSON log lines (used in Docker) |
 | `BORU_UI_LANGUAGE` | `tr` | Default dashboard language (`tr` or `en`); viewers can switch in the sidebar |
+| `BORU_DASHBOARD_AUTH` | `auto` | `auto`: sign-in required as soon as one account exists; `required`: always |
 | `BORU_MAX_FILE_SIZE_MB` | `100` | Per-file ingestion limit |
 
 Detection thresholds, correlation windows and risk weights live in `config/rules.yaml`.
