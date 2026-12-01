@@ -101,4 +101,4 @@ rejected at startup with a clear message.
   undeclared ones can still over-link (see [correlation](correlation.md)).
 - **No authentication on the dashboard.** It is meant for local use. The Docker Compose
   file binds it to `127.0.0.1` only.
-- **PostgreSQL compatibility is designed but not tested.**
+- **SQLite by default.** PostgreSQL 16 is tested in CI; other databases are not.
