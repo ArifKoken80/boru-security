@@ -225,3 +225,60 @@ def test_invalid_config(config, message):
 
 def test_base_timestamp_sanity():
     assert BASE.tzinfo is not None
+
+
+# ---- shared infrastructure -------------------------------------------------------------
+
+
+def _jump_host_alerts():
+    # Two different admins, same jump host, ten minutes apart: unrelated activity.
+    a_ev = [make_event(T.ADMIN_PASSWORD_RESET, source_ip="10.20.5.9", username="admin.a")]
+    b_ev = [make_event(T.ADMIN_USER_CREATED, minutes=10, source_ip="10.20.5.9", username="admin.b")]
+    alerts = [
+        _alert("R1", a_ev, "username", "admin.a"),
+        _alert("R2", b_ev, "username", "admin.b"),
+    ]
+    return alerts, a_ev + b_ev
+
+
+def test_without_allow_list_shared_ip_over_links():
+    alerts, events = _jump_host_alerts()
+    (incident,) = CorrelationEngine().group(alerts, events)  # the known limitation
+    assert incident.links[0].entity_value == "10.20.5.9"
+
+
+def test_shared_ip_does_not_link_unrelated_admins():
+    alerts, events = _jump_host_alerts()
+    engine = CorrelationEngine(params=GroupingParams(shared_ips=("10.20.5.0/24",)))
+    assert len(engine.group(alerts, events)) == 2
+
+
+def test_shared_ip_still_links_through_other_entities():
+    a_ev = [make_event(T.AUTH_LOGIN_SUCCESS, source_ip="10.20.5.9", username="admin.ops")]
+    b_ev = [
+        make_event(T.ADMIN_USER_CREATED, minutes=2, source_ip="10.20.5.9", username="admin.ops")
+    ]
+    alerts = [
+        _alert("R1", a_ev, "username", "admin.ops"),
+        _alert("R2", b_ev, "username", "admin.ops"),
+    ]
+    engine = CorrelationEngine(params=GroupingParams(shared_ips=("10.20.5.9/32",)))
+    (incident,) = engine.group(alerts, a_ev + b_ev)
+    assert incident.links[0].entity_type == "username"
+
+
+def test_alert_about_a_shared_ip_is_still_reported():
+    ev = [
+        make_event(T.AUTH_LOGIN_FAILURE, source_ip="10.20.5.9", username=f"u{i}", seconds=i)
+        for i in range(3)
+    ]
+    engine = CorrelationEngine(params=GroupingParams(shared_ips=("10.20.5.9/32",)))
+    (incident,) = engine.group([_alert("R1", ev)], ev)
+    assert incident.alert_count == 1
+
+
+def test_shared_ips_from_config_and_validation():
+    engine = CorrelationEngine.from_dict({"correlation": {"shared_ips": ["192.0.2.0/24"]}})
+    assert engine.params.shared_ips == ("192.0.2.0/24",)
+    with pytest.raises(ConfigurationError, match="shared_ips"):
+        CorrelationEngine.from_dict({"correlation": {"shared_ips": ["not-a-network"]}})

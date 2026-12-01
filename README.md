@@ -236,7 +236,7 @@ heuristic priority, not a probability.
 - [ ] Additional log sources (syslog, DNS) through new mappers
 - [ ] Sigma rule import for a subset of detection logic
 - [ ] Streaming ingestion with incremental incident updates
-- [ ] Allow-list for shared IPs (NAT, jump hosts) in correlation
+- [x] Shared-IP list (NAT, jump hosts) excluded from incident linking
 - [ ] Dashboard authentication and per-analyst identity
 - [ ] PostgreSQL in CI (`JSONB` columns, integration tests)
 - [ ] Learning factor weights from labelled incident history while keeping them explainable

@@ -58,6 +58,10 @@ rules:
 # BÖRÜ Trace: correlation settings.
 correlation:
   window_minutes: 120       # alerts sharing an IP/account within this gap form one incident
+  # Shared infrastructure (NAT, proxies, jump hosts): these addresses never link alerts,
+  # because many unrelated users share them. Alerts are still raised for them.
+  shared_ips:
+    - 10.20.5.9/32          # admin jump host (adm-jump-01)
   sequences:
     BORU-CORR-001:          # firewall denies, then successful login from the same IP
       enabled: true

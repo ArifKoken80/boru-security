@@ -75,3 +75,11 @@ def test_multi_alert_incidents_are_explained(analysis):
         assert len(incident.links) == incident.alert_count - 1
         for link in incident.links:
             assert link.entity_value in link.explanation
+
+
+def test_jump_host_is_never_a_link(analysis):
+    # config/rules.yaml lists the admin jump host as shared infrastructure.
+    links = [link for inc in analysis.incidents for link in inc.links]
+    assert all(link.entity_value != "10.20.5.9" for link in links)
+    s4 = next(i for i in analysis.incidents if i.primary_entity_value == "admin.ops")
+    assert [(lk.entity_type, lk.entity_value) for lk in s4.links] == [("username", "admin.ops")]

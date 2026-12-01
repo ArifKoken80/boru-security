@@ -19,6 +19,7 @@ Complexity is O(n log n) in the number of alerts (sorting per key), not O(n²).
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -26,7 +27,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic import ValidationError as PydanticValidationError
 
 from boru.core.exceptions import ConfigurationError
@@ -44,10 +45,26 @@ class GroupingParams(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     window_minutes: float = Field(default=120, gt=0, le=7 * 24 * 60)
+    shared_ips: tuple[str, ...] = Field(
+        default=(),
+        description="CIDRs of shared infrastructure (NAT, proxies, jump hosts). Addresses in "
+        "these networks never link alerts, because many unrelated users share them.",
+    )
+
+    @field_validator("shared_ips")
+    @classmethod
+    def _valid_networks(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for net in value:
+            ipaddress.ip_network(net, strict=False)
+        return value
 
     @property
     def window(self) -> timedelta:
         return timedelta(minutes=self.window_minutes)
+
+    @property
+    def shared_networks(self) -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+        return [ipaddress.ip_network(n, strict=False) for n in self.shared_ips]
 
 
 @dataclass
@@ -89,6 +106,7 @@ class CorrelationEngine:
         )
         self.disabled = list(disabled)
         self.params = params or GroupingParams()
+        self._shared = self.params.shared_networks
 
     @classmethod
     def from_file(cls, path: Path | str | None = None) -> CorrelationEngine:
@@ -99,21 +117,17 @@ class CorrelationEngine:
         section = data.get("correlation") or {}
         if not isinstance(section, Mapping):
             raise ConfigurationError("'correlation' must be a mapping")
-        extra = set(section) - {"window_minutes", "sequences"}
+        extra = set(section) - {"window_minutes", "shared_ips", "sequences"}
         if extra:
             raise ConfigurationError(f"correlation: unknown key(s) {sorted(extra)}")
         try:
             params = GroupingParams(
-                **(
-                    {"window_minutes": section["window_minutes"]}
-                    if "window_minutes" in section
-                    else {}
-                )
+                **{k: section[k] for k in ("window_minutes", "shared_ips") if k in section}
             )
         except PydanticValidationError as exc:
-            raise ConfigurationError(
-                f"correlation.window_minutes: {exc.errors()[0]['msg']}"
-            ) from None
+            first = exc.errors()[0]
+            where = ".".join(str(x) for x in first["loc"]) or "params"
+            raise ConfigurationError(f"correlation.{where}: {first['msg']}") from None
         rules, disabled = build_rules(
             section.get("sequences"), SEQUENCE_RULES, section_name="correlation.sequences"
         )
@@ -166,8 +180,14 @@ class CorrelationEngine:
 
     # ---- helpers ---------------------------------------------------------------
 
-    @staticmethod
-    def _entity_keys(alert: Alert, by_id: Mapping[str, NormalizedEvent]) -> set[EntityKey]:
+    def _is_shared(self, ip: str) -> bool:
+        try:
+            addr = ipaddress.ip_address(ip)
+        except ValueError:
+            return False
+        return any(addr in net for net in self._shared)
+
+    def _entity_keys(self, alert: Alert, by_id: Mapping[str, NormalizedEvent]) -> set[EntityKey]:
         keys: set[EntityKey] = {(alert.entity_type, alert.entity_value)}
         for event_id in alert.event_ids:
             event = by_id.get(event_id)
@@ -177,7 +197,8 @@ class CorrelationEngine:
                 keys.add(("source_ip", event.source_ip))
             if event.username:
                 keys.add(("username", event.username))
-        return keys
+        # Shared infrastructure must not link unrelated activity.
+        return {k for k in keys if not (k[0] == "source_ip" and self._is_shared(k[1]))}
 
     def _link(self, a: Alert, b: Alert, key: EntityKey, gap: timedelta) -> CorrelationLink:
         minutes = max(gap.total_seconds(), 0) / 60

@@ -96,9 +96,9 @@ rejected at startup with a clear message.
 - **Batch, not streaming.** Analysis runs over a complete set of logs. AUTH-002's user
   baseline therefore includes events after the one being evaluated.
 - **Rule thresholds were tuned on synthetic data.** A real environment needs its own baseline.
-- **Shared IPs can over-link incidents.** NAT gateways and jump hosts carry many users'
-  activity under one IP, so unrelated activity can be grouped together (see
-  [correlation](correlation.md)).
+- **Shared IPs must be declared.** NAT gateways and jump hosts carry many users' activity
+  under one IP. Networks listed in `correlation.shared_ips` are excluded from linking;
+  undeclared ones can still over-link (see [correlation](correlation.md)).
 - **No authentication on the dashboard.** It is meant for local use. The Docker Compose
   file binds it to `127.0.0.1` only.
 - **PostgreSQL compatibility is designed but not tested.**

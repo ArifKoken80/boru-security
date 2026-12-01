@@ -48,7 +48,8 @@ A single typo followed by success (common in the baseline) does not fire.
 ## Incident grouping
 
 **Rule:** two alerts are linked when they share an *entity key* and the gap between them
-is ≤ `window_minutes` (120). Linked alerts form one incident.
+is ≤ `window_minutes` (120). Linked alerts form one incident. Source IPs inside
+`shared_ips` (NAT, proxies, jump hosts) are not used as keys.
 
 **Entity keys of an alert:** its own entity, plus the `source_ip` and `username` of every
 related event. This is what lets a *username* alert (AUTH-002 about `deniz.kaya`) meet an
@@ -80,7 +81,7 @@ Complexity is O(n log n) in the number of alerts.
 | S1 brute force | AUTH-001 | — |
 | S2 password spraying | AUTH-003 | — |
 | S3 denies → login | AUTH-002 + **CORR-001** | `source_ip=192.0.2.77` |
-| S4 off-hours admin | ADMIN-001 + AUTH-002 | `source_ip=10.20.5.9` |
+| S4 off-hours admin | ADMIN-001 + AUTH-002 | `username=admin.ops` (the jump-host IP is excluded, see below) |
 | S5 web enumeration | RES-001 + FREQ-001 | `source_ip=203.0.113.99` |
 | S6 unusual login time | AUTH-002 | — |
 | S7 repeated 403s | ACCESS-001 | — |
@@ -91,11 +92,13 @@ Complexity is O(n log n) in the number of alerts.
 
 ## Known limitations
 
-- **Shared infrastructure can over-link.** A NAT gateway, proxy or admin jump host
-  carries many users' activity under one IP. Two unrelated admins working through the
-  same jump host within the window would be grouped. Mitigations for the future:
-  an allow-list of shared IPs excluded from linking, or linking by account only for
-  such IPs.
+- **Shared infrastructure must be declared.** A NAT gateway, proxy or admin jump host
+  carries many users' activity under one IP, so two unrelated admins working through the
+  same jump host would be grouped. List such networks under `correlation.shared_ips`.
+  Addresses in them never link alerts, although alerts about them are still raised, and
+  grouping can still happen through other entities such as the account. The sample
+  configuration declares the jump host `10.20.5.9/32`. Undeclared shared IPs can still
+  over-link.
 - **Batch, not streaming.** Grouping runs over a complete alert set. A streaming system
   would maintain open incidents and attach new alerts incrementally.
 - **Grouping is evidence of relatedness, not of intent.** The incident summary states
