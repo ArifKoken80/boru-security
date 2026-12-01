@@ -82,13 +82,14 @@ Complexity is O(n log n) in the number of alerts.
 | S2 password spraying | AUTH-003 | — |
 | S3 denies → login | AUTH-002 + **CORR-001** | `source_ip=192.0.2.77` |
 | S4 off-hours admin | ADMIN-001 + AUTH-002 | `username=admin.ops` (the jump-host IP is excluded, see below) |
-| S5 web enumeration | RES-001 + FREQ-001 | `source_ip=203.0.113.99` |
+| S5 web enumeration | RES-001 + FREQ-001 + Sigma web rule | `source_ip=203.0.113.99` |
 | S6 unusual login time | AUTH-002 | — |
 | S7 repeated 403s | ACCESS-001 | — |
-| S8 failed RDP logons → success | AUTH-002 + **CORR-002** | `username=selin.aydin` |
-| S9 SSH brute force → login → sudo | AUTH-001 + **CORR-002** + ADMIN-001 | `source_ip=198.51.100.200`, `username=deploy` |
+| S8 failed RDP logons → success | AUTH-002 + **CORR-002** + Sigma RDP rule | `source_ip=203.0.113.77` |
+| S9 SSH brute force → login → sudo | AUTH-001 + **CORR-002** + ADMIN-001 + two Sigma sudo rules | `source_ip=198.51.100.200`, `username=deploy` |
 
-15 alerts → 9 incidents, exactly one per injected scenario
+19 alerts (4 from Sigma rules) → 9 incidents, exactly one per injected scenario. Sigma alerts join
+the incident of the activity they describe; they never form a competing incident.
 (`tests/integration/test_correlation_scenarios.py`).
 
 ## Known limitations

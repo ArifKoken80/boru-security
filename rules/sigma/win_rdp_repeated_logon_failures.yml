@@ -1,0 +1,25 @@
+title: Repeated failed RDP logons from one address
+id: 6d1f0a5e-8e0f-4a43-9a7b-3c7f2a9d1b01
+status: experimental
+description: |
+  Several failed Remote Desktop logons (event 4625, logon type 10) from the same source
+  address within ten minutes. Password guessing against RDP is a common initial access path.
+author: BÖRÜ project
+date: 2026-12-01
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+  - attack.lateral_movement
+  - attack.t1021.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+    LogonType: 10
+  timeframe: 10m
+  condition: selection | count() by IpAddress > 5
+falsepositives:
+  - A user repeatedly mistyping a password over RDP
+level: high

@@ -55,6 +55,13 @@ rules:
       threshold: 15         # distinct resources
       window_minutes: 10
 
+# Sigma rules (https://sigmahq.io): a practical subset of the standard, see docs/sigma.md.
+# Rules that use unsupported features are skipped and listed by `boru sigma list`.
+sigma:
+  enabled: true
+  paths:
+    - rules/sigma
+
 # BÖRÜ Trace: correlation settings.
 correlation:
   window_minutes: 120       # alerts sharing an IP/account within this gap form one incident

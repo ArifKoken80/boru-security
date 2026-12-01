@@ -9,7 +9,7 @@ on its own and the whole flow can be tested end to end.
 | Component | Packages | Responsibility |
 |---|---|---|
 | **BÖRÜ Core** | `core`, `ingestion`, `normalization`, `models` | Configuration, logging, errors; reading JSONL/JSON/CSV with structured error reporting; mapping every source to one event model; pipeline coordination |
-| **BÖRÜ Detect** | `detection` | Seven configurable, explainable detection rules; rule engine with fail-fast config and per-rule isolation |
+| **BÖRÜ Detect** | `detection`, `sigma` | Seven configurable, explainable built-in rules plus Sigma rules; rule engine with fail-fast config and per-rule isolation |
 | **BÖRÜ Trace** | `correlation`, `scoring` | Multi-stage sequence rules; alert-to-incident grouping; explainable risk scoring |
 | **Persistence & workflow** | `storage`, `investigation` | SQLAlchemy models, Alembic migrations, idempotent loading, queries; investigation state machine with audit trail |
 | **BÖRÜ Insight** | `dashboard`, `auth` | Streamlit dashboard (Turkish / English interface) with sign-in and roles: overview, events, detections, investigations, analytics, reports |
@@ -75,7 +75,7 @@ rejected at startup with a clear message.
 | To add… | Touch |
 |---|---|
 | A log source | `ingestion/sources.py` (a `SourceSpec`) and `normalization/mappers.py` (one mapper) |
-| A detection rule | `detection/rules.py` (subclass `DetectionRule`, add to `ALL_RULES`) and `config/rules.yaml` |
+| A detection rule | Write a Sigma rule in `rules/sigma/` ([docs](sigma.md)), or for logic Sigma can't express, subclass `DetectionRule` in `detection/rules.py` |
 | A sequence rule | `correlation/sequences.py` (add to `SEQUENCE_RULES`) |
 | A risk factor | `scoring/engine.py` (`_FACTORS`, `DEFAULT_WEIGHTS`) and `config/rules.yaml` |
 | A report format | `reporting/render.py` (add to `RENDERERS`) |

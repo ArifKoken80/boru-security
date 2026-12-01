@@ -26,6 +26,8 @@ class AnalysisResult:
     incidents: list[Incident] = field(default_factory=list)
     rule_runs: list[RuleRun] = field(default_factory=list)
     risk: dict[str, RiskScore] = field(default_factory=dict)  # incident_id -> score
+    sigma_rules: list = field(default_factory=list)  # loaded Sigma rules (rule catalogue)
+    sigma_skipped: list[tuple[str, str]] = field(default_factory=list)  # (file, reason)
 
     @property
     def rule_errors(self) -> list[RuleRun]:
@@ -60,4 +62,6 @@ def analyze_files(
         incidents=incidents,
         rule_runs=[*detected.runs, *correlated.runs],
         risk=risk,
+        sigma_rules=detection.sigma_rules,
+        sigma_skipped=detection.sigma_skipped,
     )

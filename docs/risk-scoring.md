@@ -48,13 +48,13 @@ The factor points always add up to the score (verified by tests).
 
 | Incident | Score | Priority | Main contributors |
 |---|---:|---|---|
+| S9 SSH brute force → login → sudo (`deploy`) | 72.6 | **critical** | severity, five independent rules (three built-in, two Sigma), sequence, privileged activity |
+| S8 failed RDP logons → success (`selin.aydin`) | 61.2 | **critical** | severity, three independent rules (one Sigma), sequence |
 | S3 denies → login (`192.0.2.77`) | 54.1 | high | severity, sequence, independent signals |
-| S9 SSH brute force → login → sudo (`deploy`) | 72.6 | **critical** | severity, three independent rules, sequence, privileged activity |
-| S8 failed RDP logons → success (`selin.aydin`) | 53.7 | high | severity, sequence, independent signals |
 | S2 password spraying (`198.51.100.23`) | 48.3 | high | severity, 15 accounts |
 | S4 off-hours admin (`admin.ops`) | 47.6 | high | severity, privileged activity, independent signals |
 | S1 brute force (`svc.backup`) | 39.5 | medium | severity, volume, off-hours, external |
-| S5 web enumeration (`203.0.113.99`) | 35.3 | medium | severity, volume, independent signals |
+| S5 web enumeration (`203.0.113.99`) | 42.8 | high | severity, three independent rules (one Sigma), volume |
 | S7 repeated 403s (`mert.aksoy`) | 21.1 | medium | severity, volume |
 | S6 unusual login (`ece.demir`) | 20.0 | medium | severity, off-hours |
 
@@ -64,10 +64,19 @@ worked. S3 shows the opposite: an IP was blocked *and then authenticated
 successfully*, and two independent rules agree. This ordering is the intended
 behaviour, and `tests/integration/test_scoring_scenarios.py` checks it.
 
-Only S9 reaches `critical`. It is the one complete compromise chain in the sample: a brute
-force that succeeds, followed by privilege escalation and a new account from the same session.
-Three independent rules agree, and the sequence and privileged-activity factors both apply.
-Each step on its own would be `medium` or `high`. Together they rank first in the work queue.
+Two incidents reach `critical`.
+
+- **S9** is the one complete compromise chain in the sample: a brute force that succeeds,
+  followed by privilege escalation and a new account from the same session. Five rules
+  agree (three built-in, two Sigma), and the sequence and privileged-activity factors both
+  apply. Each step on its own would be `medium` or `high`. Together they rank first in the
+  work queue.
+- **S8** (failed RDP logons, then success) crosses the `critical` threshold because a third
+  rule, the Sigma RDP rule, corroborates the two built-in ones.
+
+Independent corroboration raising priority is the intended effect of the
+`independent_signals` factor. A new detection source makes existing evidence stronger; it does
+not create a separate, competing incident.
 
 ## Tuning
 

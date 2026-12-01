@@ -1,0 +1,21 @@
+title: Local account created via sudo
+id: 9f2c6b8a-3d1e-4e7b-8a5f-1c2d3e4f5a61
+status: experimental
+description: A sudo command creates a new local account.
+author: BÖRÜ project
+date: 2026-12-01
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: linux
+  service: sudo
+detection:
+  selection:
+    COMMAND|contains:
+      - useradd
+      - adduser
+  condition: selection
+falsepositives:
+  - Provisioning by configuration management
+level: medium

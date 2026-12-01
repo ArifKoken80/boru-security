@@ -14,11 +14,17 @@ EXPECTED_RULES = {
     "S2": ["BORU-AUTH-003"],
     "S3": ["BORU-AUTH-002", "BORU-CORR-001"],
     "S4": ["BORU-ADMIN-001", "BORU-AUTH-002"],
-    "S5": ["BORU-FREQ-001", "BORU-RES-001"],
+    "S5": ["BORU-FREQ-001", "BORU-RES-001", "SIGMA-79d954e9"],
     "S6": ["BORU-AUTH-002"],
     "S7": ["BORU-ACCESS-001"],
-    "S8": ["BORU-AUTH-002", "BORU-CORR-002"],
-    "S9": ["BORU-ADMIN-001", "BORU-AUTH-001", "BORU-CORR-002"],
+    "S8": ["BORU-AUTH-002", "BORU-CORR-002", "SIGMA-8a0985f3"],
+    "S9": [
+        "BORU-ADMIN-001",
+        "BORU-AUTH-001",
+        "BORU-CORR-002",
+        "SIGMA-5cbe5e8e",
+        "SIGMA-6fa0b384",
+    ],
 }
 
 
@@ -68,7 +74,7 @@ def test_failures_then_success_only_for_injected_scenarios(analysis):
 
 def test_full_compromise_chain_is_one_critical_incident(analysis):
     s9 = next(i for i in analysis.incidents if i.primary_entity_value == "deploy")
-    assert len(s9.rule_ids) == 3
+    assert len(s9.rule_ids) == 5  # three built-in rules and two Sigma rules agree
     assert analysis.risk[s9.incident_id].priority == "critical"
     assert analysis.incidents[0] is s9  # first in the work queue
 

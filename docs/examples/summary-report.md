@@ -6,24 +6,24 @@
 |---|---|
 | Period | 2026-11-23 01:00:21 UTC → 2026-11-29 23:43:18 UTC |
 | Events analysed | 2,335 |
-| Alerts | 15 |
-| Alerts by severity | high: 8, medium: 7 |
+| Alerts | 19 |
+| Alerts by severity | high: 10, medium: 9 |
 | Incidents | 9 |
-| Incidents by priority | critical: 1, high: 4, medium: 4 |
+| Incidents by priority | critical: 2, high: 4, medium: 3 |
 | Incidents by status | new: 8, resolved: 1 |
-| Generated | 2026-12-01 13:42:54 UTC by analyst.a |
+| Generated | 2026-12-01 14:13:28 UTC by analyst.a |
 
 ## Incidents by risk
 
 | Risk | Priority | Status | Alerts | First seen | Title | ID |
 |---|---|---|---|---|---|---|
-| 72.6 | critical | new | 3 | 2026-11-28 23:05:12 UTC | Repeated failed authentication: deploy (+2 correlated) | inc\_fc3bcfd51c8a39c055f6 |
+| 72.6 | critical | new | 5 | 2026-11-28 23:05:12 UTC | Repeated failed authentication: deploy (+4 correlated) | inc\_bd52d0aae919d291c6a5 |
+| 61.2 | critical | new | 3 | 2026-11-27 19:50:42 UTC | Repeated failed RDP logons from one address: selin.aydin (+2 correlated) | inc\_2e9a024ad542445d5952 |
 | 54.1 | high | resolved | 2 | 2026-11-26 22:30:49 UTC | Denied connections followed by successful login: 192.0.2.77 (+1 correlated) | inc\_2ff6b0d3a38c7ec96ab9 |
-| 53.7 | high | new | 2 | 2026-11-27 19:50:42 UTC | Failed logins followed by success: selin.aydin (+1 correlated) | inc\_baf9a850a8ebecfb0cdd |
 | 48.3 | high | new | 1 | 2026-11-25 14:05:39 UTC | Multiple account failures from one source: 198.51.100.23 | inc\_fb5cd6d318f18684a6a2 |
 | 47.6 | high | new | 2 | 2026-11-27 03:40:00 UTC | Unusual administrative activity: admin.ops (+1 correlated) | inc\_9bf257194296695399f6 |
+| 42.8 | high | new | 3 | 2026-11-23 11:20:00 UTC | Requests for sensitive files and admin panels: 203.0.113.99 (+2 correlated) | inc\_d2df454342926ecff405 |
 | 39.5 | medium | new | 1 | 2026-11-24 02:14:16 UTC | Repeated failed authentication: svc.backup | inc\_1fcf7c15269322f1076a |
-| 35.3 | medium | new | 2 | 2026-11-23 11:20:00 UTC | Failed access to many different resources: 203.0.113.99 (+1 correlated) | inc\_8c017b429e8f22ff8720 |
 | 21.1 | medium | new | 1 | 2026-11-27 15:00:00 UTC | Access denial anomaly: mert.aksoy | inc\_b3f8ce257c02efaab8bf |
 | 20 | medium | new | 1 | 2026-11-26 03:05:23 UTC | Authentication outside user's baseline hours: ece.demir | inc\_ee14f6656cd4904e7d21 |
 
@@ -40,6 +40,10 @@
 | BORU-CORR-002 | Failed logins followed by success | sequence | 2 |
 | BORU-FREQ-001 | Suspicious event frequency | detection | 1 |
 | BORU-RES-001 | Failed access to many different resources | detection | 1 |
+| SIGMA-5cbe5e8e | User added to a privileged group via sudo | sigma | 1 |
+| SIGMA-6fa0b384 | Local account created via sudo | sigma | 1 |
+| SIGMA-79d954e9 | Requests for sensitive files and admin panels | sigma | 1 |
+| SIGMA-8a0985f3 | Repeated failed RDP logons from one address | sigma | 1 |
 
 ## Top source IPs by failed events
 

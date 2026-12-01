@@ -38,7 +38,7 @@ def test_scores_add_up(analysis):
 def test_compromise_chain_ranks_first(analysis):
     top = analysis.incidents[0]
     # S9: brute force -> login -> privilege escalation, three rules agree
-    assert set(top.rule_ids) == {"BORU-AUTH-001", "BORU-CORR-002", "BORU-ADMIN-001"}
+    assert {"BORU-AUTH-001", "BORU-CORR-002", "BORU-ADMIN-001"} <= set(top.rule_ids)
     assert analysis.risk[top.incident_id].priority == "critical"
 
 

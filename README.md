@@ -41,7 +41,7 @@ origin legend, drawn howling inside a shield in the red and white of the Turkish
 |---|---|
 | **Ingest** | Reads JSONL, JSON, CSV and syslog text: application auth logs, firewall logs, web gateway logs, the Windows Security event log and Linux syslog (sshd, sudo). Every rejected record is reported with file, line and reason (bad JSON, missing field, invalid timestamp, duplicate). **Nothing is dropped silently.** |
 | **Normalize** | Maps each source to a common `NormalizedEvent` with a dotted taxonomy (`auth.login.failure`, `network.connection.denied`, …). Every event keeps a link to its raw record and source line. All times are converted to UTC. |
-| **Detect** | 7 configurable rules (brute force, password spraying, unusual login time, access-denial anomalies, off-hours admin activity, high event frequency, path enumeration). Each alert explains *why* it fired, lists its evidence events and suggests investigation steps. Rules are mapped to MITRE ATT&CK. |
+| **Detect** | [Sigma](docs/sigma.md) rules plus 7 configurable built-in rules (brute force, password spraying, unusual login time, access-denial anomalies, off-hours admin activity, high event frequency, path enumeration). Each alert explains *why* it fired, lists its evidence events and suggests investigation steps. Rules are mapped to MITRE ATT&CK. |
 | **Correlate** | Sequence rules catch multi-stage patterns such as *firewall denies → successful login from the same IP*. Union-find grouping turns related alerts into incidents and records why each pair was linked. |
 | **Score** | An explainable 0–100 triage priority from 8 weighted factors. Every factor shows its observed value, weight and points, and the points add up to the score. |
 | **Investigate** | A state machine (new → investigating → resolved / false positive). Closing an incident requires a justification. Notes, assignment and an append-only audit trail. |
@@ -81,6 +81,7 @@ uv run boru incident show inc_2ff6              # details, evidence, timeline, h
 uv run boru incident status inc_2ff6 investigating --actor analyst.a
 uv run boru report incident inc_2ff6 --format html
 uv run boru ingest data/samples/auth_invalid.jsonl --source auth   # see validation at work
+uv run boru sigma list                          # Sigma rules: loaded and skipped (with reason)
 ```
 
 Run `uv run boru --help` for all commands. Your own **authorized** logs can be loaded with
@@ -158,6 +159,7 @@ every finding. See [docs/architecture.md](docs/architecture.md).
 | `BORU-RES-001` | Errors on ≥ 15 distinct web paths within 10 min (enumeration) | T1595.003 |
 | `BORU-CORR-001` | Firewall denies, then a successful login from the same IP | T1046, T1078 |
 | `BORU-CORR-002` | Several failed logins, then success for the same account | T1110, T1078 |
+| `SIGMA-…` | Any [Sigma](https://sigmahq.io) rule in `rules/sigma/` (four ship with BÖRÜ) | from the rule's tags |
 
 Thresholds live in [`config/rules.yaml`](config/rules.yaml). Rationale, known false
 positives and tuning advice are in [docs/detection-rules.md](docs/detection-rules.md).
@@ -186,8 +188,8 @@ Tests use it to check that:
 
 - every scenario is detected,
 - the benign baseline produces **no** alerts,
-- the 15 resulting alerts form 9 incidents, one per scenario,
-- the SSH compromise chain (three rules in one incident) ranks first with **critical** priority.
+- the 19 resulting alerts (15 built-in, 4 Sigma) form 9 incidents, one per scenario,
+- the SSH compromise chain (five rules in one incident) ranks first with **critical** priority.
 
 These results describe synthetic data designed for this project, not detection performance
 on real traffic.
@@ -250,6 +252,7 @@ heuristic priority, not a probability.
 | [Risk scoring](docs/risk-scoring.md) | Factors, weights, results, limitations |
 | [Data model](docs/data-model.md) | Schema, integrity, indexes, migrations, workflow |
 | [Reporting](docs/reporting.md) | Report formats and output security |
+| [Sigma rules](docs/sigma.md) | Supported Sigma subset, field and logsource mapping, using SigmaHQ rules |
 | [Development guide](docs/development.md) | Setup, commands, conventions, schema changes |
 | [Sample data](data/samples/README.md) | Datasets, address plan, scenarios |
 
@@ -258,7 +261,8 @@ heuristic priority, not a probability.
 - [x] Windows Security event log source (added through one mapper; no rule changes)
 - [x] Linux syslog source (sshd, sudo)
 - [ ] Additional log sources (DNS, cloud audit logs) through new mappers
-- [ ] Sigma rule import for a subset of detection logic
+- [x] Sigma rules (selections, modifiers, conditions, `count() by` aggregation); unsupported rules skipped with a reason
+- [ ] Sigma v2 correlation rules and more modifiers (`base64offset`, `windash`)
 - [ ] Streaming ingestion with incremental incident updates
 - [x] Shared-IP list (NAT, jump hosts) excluded from incident linking
 - [x] Dashboard sign-in, roles and per-analyst identity in the audit trail
