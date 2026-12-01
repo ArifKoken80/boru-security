@@ -6,10 +6,10 @@ buttons, emblem, rules); it never encodes data.
 
 Data colours (validated with a CVD/contrast checker against the #0e0f11 surface):
 
-- Sources (categorical): blue / aqua / amber / white. Every pair stays distinguishable
+- Sources (categorical): blue / aqua / amber / white / dark grey. Every pair stays distinguishable
   under protan, deutan and tritan simulation and for normal vision. White (Windows) is
-  a deliberate, documented exception to the "chromatic hue" rule: it separates by
-  lightness, and is always drawn with a dashed line and named in the legend.
+  and dark grey (syslog) are a deliberate, documented exception to the "chromatic hue" rule:
+  they separate by lightness and are always drawn dashed / dotted with their own marker.
 - Severity and priority (ordinal): one red hue stepped by lightness, low -> critical,
   plus a neutral grey for "info". Severity is always also written as text.
 - Magnitude (heatmaps): single-hue blue ramp.
@@ -49,8 +49,11 @@ SOURCE_COLORS = {
     "firewall": "#d28e05",
     "web": "#00a888",
     "windows": "#e8e9eb",
+    "syslog": "#6f7279",
 }
-SOURCE_DASH = {"windows": "dash"}  # secondary encoding for the achromatic series
+# Secondary encoding for the two achromatic series (separated by lightness only).
+SOURCE_DASH = {"windows": "dash", "syslog": "dot"}
+SOURCE_SYMBOL = {"windows": "diamond", "syslog": "square"}
 
 SEVERITY_ORDER = ["info", "low", "medium", "high", "critical"]
 SEVERITY_COLORS = {

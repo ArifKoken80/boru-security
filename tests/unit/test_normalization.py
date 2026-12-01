@@ -240,7 +240,7 @@ def test_unregistered_source_is_a_configuration_error():
     from boru.core.exceptions import ConfigurationError
 
     with pytest.raises(ConfigurationError, match="no mapper registered"):
-        normalize_record(record("syslog", msg="x"))
+        normalize_record(record("netflow", msg="x"))
 
 
 def test_model_validation_error_becomes_mapping_error(monkeypatch):

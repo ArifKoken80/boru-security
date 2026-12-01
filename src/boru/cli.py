@@ -49,7 +49,8 @@ def _cmd_generate_samples(args: argparse.Namespace) -> int:
         print(f"  {name:<13} -> {path}")
     print(
         f"Synthetic dataset (seed={args.seed}): {len(dataset.auth)} auth, "
-        f"{len(dataset.firewall)} firewall, {len(dataset.web)} web events; "
+        f"{len(dataset.firewall)} firewall, {len(dataset.web)} web, "
+        f"{len(dataset.windows)} windows, {len(dataset.syslog)} syslog events; "
         f"{len(dataset.scenarios)} scenarios."
     )
     return 0

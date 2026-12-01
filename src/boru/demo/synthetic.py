@@ -56,6 +56,14 @@ FILE_SERVER = ("srv-files-01", "10.20.0.40")
 DNS_SERVER_IP = "10.20.0.53"
 ADMIN_HOST = ("adm-jump-01", "10.20.5.9")
 WINDOWS_DC = "dc-01.corp.example"  # .example is reserved (RFC 2606)
+BASTION_HOST = "bastion-01"
+SSH_SCAN_USERS = ("oracle", "ubnt", "pi", "git", "postgres")
+ROUTINE_SUDO = (
+    "/usr/bin/systemctl status nginx",
+    "/usr/bin/systemctl restart nginx",
+    "/usr/bin/journalctl -u nginx --since today",
+    "/usr/bin/apt-get update",
+)
 EXTERNAL_SITES = tuple(f"198.51.100.{n}" for n in range(100, 140))
 BACKGROUND_SCANNERS = tuple(f"203.0.113.{n}" for n in range(150, 200))
 
@@ -151,6 +159,7 @@ class SyntheticDataset:
     firewall: list[dict[str, Any]] = field(default_factory=list)
     web: list[dict[str, Any]] = field(default_factory=list)
     windows: list[dict[str, Any]] = field(default_factory=list)
+    syslog: list[dict[str, Any]] = field(default_factory=list)
     scenarios: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -160,6 +169,7 @@ class _Generator:
         # Separate stream for the Windows mirror, so adding that source does not shift
         # the random draws (and therefore the IDs) of the other sources and scenarios.
         self.win_rng = random.Random(f"{seed}:windows")
+        self.sys_rng = random.Random(f"{seed}:syslog")
         self.start = start
         self.days = days
         self.ds = SyntheticDataset()
@@ -350,6 +360,107 @@ class _Generator:
         data = {k: v for k, v in event_data.items() if v is not None}
         self.ds.windows.append({"_t": t, "EventID": event_id, "EventData": data})
         return t
+
+    # ---- linux syslog (bastion host) ------------------------------------------
+    def sys(self, t: datetime, program: str, message: str, pid: int | None = None) -> datetime:
+        self.ds.syslog.append({"_t": t, "program": program, "pid": pid, "message": message})
+        return t
+
+    def _sys_later(self, t: datetime, low: int, high: int) -> datetime:
+        return t + timedelta(seconds=self.sys_rng.randint(low, high))
+
+    def syslog_baseline(self) -> None:
+        """Routine admin SSH sessions on weekdays, plus Internet background SSH noise.
+
+        Uses its own random stream so adding this source leaves the other files unchanged.
+        """
+        rng = self.sys_rng
+        for day in range(self.days):
+            weekday = (self.start + timedelta(days=day)).weekday() < 5
+            if weekday:
+                pid = rng.randint(2000, 30000)
+                t = self._sys_later(self.at(day, 10), 0, 5 * 3600)
+                self.sys(
+                    t,
+                    "sshd",
+                    f"Accepted publickey for {ADMIN_USER} from {ADMIN_HOST[1]} "
+                    f"port {rng.randint(49152, 65535)} ssh2",
+                    pid,
+                )
+                for _ in range(rng.randint(1, 3)):
+                    t = self._sys_later(t, 30, 600)
+                    self.sys(
+                        t,
+                        "sudo",
+                        f"{ADMIN_USER} : TTY=pts/0 ; PWD=/home/{ADMIN_USER} ; "
+                        f"USER=root ; COMMAND={rng.choice(ROUTINE_SUDO)}",
+                    )
+                self.sys(
+                    self._sys_later(t, 300, 1800),
+                    "sshd",
+                    f"pam_unix(sshd:session): session closed for user {ADMIN_USER}",
+                    pid,
+                )
+            # Internet background: single, scattered attempts against non-existent accounts.
+            for _ in range(rng.randint(2, 4)):
+                t = self._sys_later(self.at(day, 0), 0, 86_000)
+                ip, user = rng.choice(BACKGROUND_SCANNERS), rng.choice(SSH_SCAN_USERS)
+                port, pid = rng.randint(1024, 65535), rng.randint(2000, 30000)
+                self.sys(t, "sshd", f"Invalid user {user} from {ip} port {port}", pid)
+                self.sys(
+                    self._sys_later(t, 1, 3),
+                    "sshd",
+                    f"Failed password for invalid user {user} from {ip} port {port} ssh2",
+                    pid,
+                )
+
+    def ssh_compromise(self, day: int = 5) -> None:
+        """S9: SSH brute force that succeeds, then privilege escalation and persistence."""
+        rng = self.sys_rng
+        ip, user, t, times = "198.51.100.200", "deploy", self.at(day, 23, 5), []
+        pid = rng.randint(2000, 30000)
+        for _ in range(12):
+            t = self._sys_later(t, 10, 25)
+            times.append(
+                self.sys(
+                    t,
+                    "sshd",
+                    f"Failed password for {user} from {ip} port {rng.randint(1024, 65535)} ssh2",
+                    pid,
+                )
+            )
+        t = self._sys_later(t, 20, 60)
+        times.append(
+            self.sys(
+                t,
+                "sshd",
+                f"Accepted password for {user} from {ip} port {rng.randint(1024, 65535)} ssh2",
+                pid,
+            )
+        )
+        prefix = f"{user} : TTY=pts/0 ; PWD=/home/{user} ; USER=root ; COMMAND="
+        t = self._sys_later(t, 60, 180)
+        times.append(self.sys(t, "sudo", prefix + f"/usr/sbin/usermod -aG sudo {user}"))
+        t = self._sys_later(t, 30, 90)
+        times.append(self.sys(t, "sudo", prefix + "/usr/sbin/useradd -m -s /bin/bash sysupdate"))
+        times.append(
+            self.sys(
+                self._sys_later(t, 600, 1200),
+                "sshd",
+                f"pam_unix(sshd:session): session closed for user {user}",
+                pid,
+            )
+        )
+        self.scenario(
+            "S9",
+            "SSH brute force, then privilege escalation",
+            "Twelve failed SSH passwords for one account from an external IP, a successful "
+            "login, then sudo to join the sudo group and create a new account (Saturday night).",
+            times,
+            source_ip=ip,
+            users=[user, "sysupdate"],
+            expected_signal="brute force, failures followed by success, privileged changes",
+        )
 
     def windows_mirror(self) -> None:
         """Mirror baseline authentication on the domain controller.
@@ -608,7 +719,9 @@ def generate_dataset(
     gen.baseline()
     gen.windows_mirror()
     gen.scenarios()
-    for events in (gen.ds.auth, gen.ds.firewall, gen.ds.web, gen.ds.windows):
+    gen.syslog_baseline()
+    gen.ssh_compromise()
+    for events in (gen.ds.auth, gen.ds.firewall, gen.ds.web, gen.ds.windows, gen.ds.syslog):
         events.sort(key=lambda e: e["_t"])
     gen.ds.scenarios.sort(key=lambda s: s["id"])
     return gen.ds
@@ -622,6 +735,7 @@ def write_dataset(dataset: SyntheticDataset, out_dir: Path) -> dict[str, Path]:
         "firewall": out_dir / "firewall.csv",
         "web": out_dir / "web_access.json",
         "windows": out_dir / "windows_security.jsonl",
+        "syslog": out_dir / "linux_auth.log",
         "auth_invalid": out_dir / "auth_invalid.jsonl",
         "scenarios": out_dir / "scenarios.json",
     }
@@ -670,6 +784,13 @@ def write_dataset(dataset: SyntheticDataset, out_dir: Path) -> dict[str, Path]:
                 "EventData": e["EventData"],
             }
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    with paths["syslog"].open("w", encoding="utf-8", newline="\n") as fh:
+        for e in dataset.syslog:
+            # rsyslog high-precision format: ISO 8601 with microseconds and offset.
+            stamp = e["_t"].isoformat(timespec="microseconds")
+            tag = f"{e['program']}[{e['pid']}]" if e["pid"] else e["program"]
+            fh.write(f"{stamp} {BASTION_HOST} {tag}: {e['message']}\n")
 
     paths["auth_invalid"].write_text(
         "\n".join(INVALID_AUTH_LINES) + "\n", encoding="utf-8", newline="\n"

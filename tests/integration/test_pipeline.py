@@ -28,8 +28,15 @@ def test_events_sorted_and_unique(result):
     assert len({e.event_id for e in result.events}) == len(result.events)
 
 
-def test_no_unknown_event_types_in_samples(result):
-    assert EventType.UNKNOWN.value not in result.event_type_counts()
+def test_unknown_events_are_only_the_expected_syslog_lines(result):
+    # Structured sources map completely. In syslog, "Invalid user ..." notices and routine
+    # sudo commands are deliberately kept as UNKNOWN (stored, not dropped, not misclassified).
+    unknown = [e for e in result.events if e.event_type is EventType.UNKNOWN]
+    assert unknown
+    assert {e.source for e in unknown} == {"syslog"}
+    for e in unknown:
+        message = e.raw_event["message"]
+        assert message.startswith("Invalid user") or "COMMAND=" in message, message
 
 
 def test_all_timestamps_utc(result):
@@ -90,5 +97,5 @@ def test_cli_analyze(tmp_path, capsys):
     out = tmp_path / "analysis.json"
     assert main(["analyze", "-v", "--export", str(out)]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert len(data["incidents"]) == 8
+    assert len(data["incidents"]) == 9
     assert "link:" in capsys.readouterr().out

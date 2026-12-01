@@ -1,0 +1,77 @@
+2026-11-23T02:45:42.000000+00:00 bastion-01 sshd[12898]: Invalid user pi from 203.0.113.159 port 41282
+2026-11-23T02:45:43.000000+00:00 bastion-01 sshd[12898]: Failed password for invalid user pi from 203.0.113.159 port 41282 ssh2
+2026-11-23T06:57:46.000000+00:00 bastion-01 sshd[10254]: Invalid user git from 203.0.113.165 port 7253
+2026-11-23T06:57:48.000000+00:00 bastion-01 sshd[10254]: Failed password for invalid user git from 203.0.113.165 port 7253 ssh2
+2026-11-23T14:31:11.000000+00:00 bastion-01 sshd[20706]: Accepted publickey for admin.ops from 10.20.5.9 port 52273 ssh2
+2026-11-23T14:35:50.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+2026-11-23T14:44:34.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+2026-11-23T14:50:57.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/apt-get update
+2026-11-23T15:04:16.000000+00:00 bastion-01 sshd[20706]: pam_unix(sshd:session): session closed for user admin.ops
+2026-11-23T17:29:03.000000+00:00 bastion-01 sshd[17689]: Invalid user ubnt from 203.0.113.186 port 57228
+2026-11-23T17:29:06.000000+00:00 bastion-01 sshd[17689]: Failed password for invalid user ubnt from 203.0.113.186 port 57228 ssh2
+2026-11-24T12:53:32.000000+00:00 bastion-01 sshd[24690]: Accepted publickey for admin.ops from 10.20.5.9 port 57215 ssh2
+2026-11-24T12:55:57.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/apt-get update
+2026-11-24T12:58:12.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+2026-11-24T12:59:08.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+2026-11-24T13:07:23.000000+00:00 bastion-01 sshd[24690]: pam_unix(sshd:session): session closed for user admin.ops
+2026-11-24T17:17:02.000000+00:00 bastion-01 sshd[12938]: Invalid user postgres from 203.0.113.186 port 28041
+2026-11-24T17:17:03.000000+00:00 bastion-01 sshd[12938]: Failed password for invalid user postgres from 203.0.113.186 port 28041 ssh2
+2026-11-24T17:29:51.000000+00:00 bastion-01 sshd[27390]: Invalid user oracle from 203.0.113.192 port 31713
+2026-11-24T17:29:54.000000+00:00 bastion-01 sshd[27390]: Failed password for invalid user oracle from 203.0.113.192 port 31713 ssh2
+2026-11-25T04:57:46.000000+00:00 bastion-01 sshd[6767]: Invalid user ubnt from 203.0.113.198 port 36983
+2026-11-25T04:57:48.000000+00:00 bastion-01 sshd[6767]: Failed password for invalid user ubnt from 203.0.113.198 port 36983 ssh2
+2026-11-25T11:41:07.000000+00:00 bastion-01 sshd[24773]: Accepted publickey for admin.ops from 10.20.5.9 port 64568 ssh2
+2026-11-25T11:42:09.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/apt-get update
+2026-11-25T11:46:44.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+2026-11-25T11:54:31.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/apt-get update
+2026-11-25T12:09:05.000000+00:00 bastion-01 sshd[24773]: pam_unix(sshd:session): session closed for user admin.ops
+2026-11-25T18:32:06.000000+00:00 bastion-01 sshd[6216]: Invalid user ubnt from 203.0.113.193 port 18120
+2026-11-25T18:32:08.000000+00:00 bastion-01 sshd[6216]: Failed password for invalid user ubnt from 203.0.113.193 port 18120 ssh2
+2026-11-25T21:31:07.000000+00:00 bastion-01 sshd[15532]: Invalid user git from 203.0.113.197 port 22602
+2026-11-25T21:31:09.000000+00:00 bastion-01 sshd[15532]: Failed password for invalid user git from 203.0.113.197 port 22602 ssh2
+2026-11-26T09:19:14.000000+00:00 bastion-01 sshd[17436]: Invalid user oracle from 203.0.113.199 port 59529
+2026-11-26T09:19:16.000000+00:00 bastion-01 sshd[17436]: Failed password for invalid user oracle from 203.0.113.199 port 59529 ssh2
+2026-11-26T10:31:52.000000+00:00 bastion-01 sshd[26584]: Accepted publickey for admin.ops from 10.20.5.9 port 53412 ssh2
+2026-11-26T10:33:20.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+2026-11-26T10:57:15.000000+00:00 bastion-01 sshd[26584]: pam_unix(sshd:session): session closed for user admin.ops
+2026-11-26T11:14:55.000000+00:00 bastion-01 sshd[28521]: Invalid user postgres from 203.0.113.190 port 32453
+2026-11-26T11:14:57.000000+00:00 bastion-01 sshd[28521]: Failed password for invalid user postgres from 203.0.113.190 port 32453 ssh2
+2026-11-26T23:37:16.000000+00:00 bastion-01 sshd[10292]: Invalid user git from 203.0.113.190 port 9016
+2026-11-26T23:37:19.000000+00:00 bastion-01 sshd[10292]: Failed password for invalid user git from 203.0.113.190 port 9016 ssh2
+2026-11-27T00:05:19.000000+00:00 bastion-01 sshd[28821]: Invalid user postgres from 203.0.113.154 port 59938
+2026-11-27T00:05:20.000000+00:00 bastion-01 sshd[28821]: Failed password for invalid user postgres from 203.0.113.154 port 59938 ssh2
+2026-11-27T00:52:20.000000+00:00 bastion-01 sshd[10809]: Invalid user ubnt from 203.0.113.156 port 4884
+2026-11-27T00:52:23.000000+00:00 bastion-01 sshd[10809]: Failed password for invalid user ubnt from 203.0.113.156 port 4884 ssh2
+2026-11-27T01:00:06.000000+00:00 bastion-01 sshd[16120]: Invalid user pi from 203.0.113.156 port 19181
+2026-11-27T01:00:09.000000+00:00 bastion-01 sshd[16120]: Failed password for invalid user pi from 203.0.113.156 port 19181 ssh2
+2026-11-27T12:22:55.000000+00:00 bastion-01 sshd[23406]: Accepted publickey for admin.ops from 10.20.5.9 port 62216 ssh2
+2026-11-27T12:31:45.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/apt-get update
+2026-11-27T12:35:44.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+2026-11-27T12:38:15.000000+00:00 bastion-01 sudo: admin.ops : TTY=pts/0 ; PWD=/home/admin.ops ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+2026-11-27T12:53:06.000000+00:00 bastion-01 sshd[23406]: pam_unix(sshd:session): session closed for user admin.ops
+2026-11-27T18:59:41.000000+00:00 bastion-01 sshd[20863]: Invalid user postgres from 203.0.113.158 port 8106
+2026-11-27T18:59:44.000000+00:00 bastion-01 sshd[20863]: Failed password for invalid user postgres from 203.0.113.158 port 8106 ssh2
+2026-11-28T18:15:56.000000+00:00 bastion-01 sshd[28259]: Invalid user ubnt from 203.0.113.152 port 60469
+2026-11-28T18:15:57.000000+00:00 bastion-01 sshd[28259]: Failed password for invalid user ubnt from 203.0.113.152 port 60469 ssh2
+2026-11-28T19:03:19.000000+00:00 bastion-01 sshd[5882]: Invalid user pi from 203.0.113.158 port 17538
+2026-11-28T19:03:20.000000+00:00 bastion-01 sshd[5882]: Failed password for invalid user pi from 203.0.113.158 port 17538 ssh2
+2026-11-28T23:05:12.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 28845 ssh2
+2026-11-28T23:05:29.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 60908 ssh2
+2026-11-28T23:05:46.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 50151 ssh2
+2026-11-28T23:06:01.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 16548 ssh2
+2026-11-28T23:06:18.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 4612 ssh2
+2026-11-28T23:06:35.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 33063 ssh2
+2026-11-28T23:06:49.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 2597 ssh2
+2026-11-28T23:07:13.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 24423 ssh2
+2026-11-28T23:07:36.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 25805 ssh2
+2026-11-28T23:07:59.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 2065 ssh2
+2026-11-28T23:08:20.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 28482 ssh2
+2026-11-28T23:08:33.000000+00:00 bastion-01 sshd[22304]: Failed password for deploy from 198.51.100.200 port 27096 ssh2
+2026-11-28T23:09:11.000000+00:00 bastion-01 sshd[22304]: Accepted password for deploy from 198.51.100.200 port 17823 ssh2
+2026-11-28T23:12:06.000000+00:00 bastion-01 sudo: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo deploy
+2026-11-28T23:13:24.000000+00:00 bastion-01 sudo: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash sysupdate
+2026-11-28T23:23:48.000000+00:00 bastion-01 sshd[22304]: pam_unix(sshd:session): session closed for user deploy
+2026-11-29T05:26:40.000000+00:00 bastion-01 sshd[20295]: Invalid user pi from 203.0.113.170 port 63018
+2026-11-29T05:26:42.000000+00:00 bastion-01 sshd[20295]: Failed password for invalid user pi from 203.0.113.170 port 63018 ssh2
+2026-11-29T17:57:02.000000+00:00 bastion-01 sshd[13466]: Invalid user postgres from 203.0.113.171 port 12250
+2026-11-29T17:57:05.000000+00:00 bastion-01 sshd[13466]: Failed password for invalid user postgres from 203.0.113.171 port 12250 ssh2

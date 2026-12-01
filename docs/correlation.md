@@ -86,8 +86,9 @@ Complexity is O(n log n) in the number of alerts.
 | S6 unusual login time | AUTH-002 | — |
 | S7 repeated 403s | ACCESS-001 | — |
 | S8 failed RDP logons → success | AUTH-002 + **CORR-002** | `username=selin.aydin` |
+| S9 SSH brute force → login → sudo | AUTH-001 + **CORR-002** + ADMIN-001 | `source_ip=198.51.100.200`, `username=deploy` |
 
-12 alerts → 8 incidents, exactly one per injected scenario
+15 alerts → 9 incidents, exactly one per injected scenario
 (`tests/integration/test_correlation_scenarios.py`).
 
 ## Known limitations

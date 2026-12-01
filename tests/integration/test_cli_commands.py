@@ -71,7 +71,7 @@ def test_dashboard_launches_streamlit(fake_streamlit, capsys):
 
 def test_demo_loads_then_launches(cli_db, fake_streamlit, capsys):
     assert main(["demo"]) == 0
-    assert "8 new" in capsys.readouterr().out
+    assert "9 new" in capsys.readouterr().out
     assert len(fake_streamlit) == 1
 
 

@@ -35,9 +35,11 @@ def test_scores_add_up(analysis):
         assert math.isclose(score.score, sum(f.points for f in score.factors), abs_tol=0.06)
 
 
-def test_corroborated_sequence_ranks_first(analysis):
+def test_compromise_chain_ranks_first(analysis):
     top = analysis.incidents[0]
-    assert "BORU-CORR-001" in top.rule_ids  # S3: denies -> login, two rules agree
+    # S9: brute force -> login -> privilege escalation, three rules agree
+    assert set(top.rule_ids) == {"BORU-AUTH-001", "BORU-CORR-002", "BORU-ADMIN-001"}
+    assert analysis.risk[top.incident_id].priority == "critical"
 
 
 def test_relative_ordering_matches_analyst_intuition(analysis):

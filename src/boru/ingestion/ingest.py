@@ -24,7 +24,7 @@ from boru.core.config import get_settings
 from boru.core.exceptions import IngestionError
 from boru.core.logging import get_logger
 from boru.core.timeutils import parse_timestamp
-from boru.ingestion.readers import ReadItem, read_csv, read_json, read_jsonl
+from boru.ingestion.readers import ReadItem, read_csv, read_json, read_jsonl, read_syslog
 from boru.ingestion.sources import FORMAT_EXTENSIONS, LogFormat, SourceSpec
 from boru.models.ingestion import IngestionIssue, IngestionResult, IssueKind, RawRecord
 
@@ -102,6 +102,8 @@ def _read(path: Path, spec: SourceSpec) -> Iterator[ReadItem]:
             return read_json(path)
         case LogFormat.CSV:
             return read_csv(path, spec.required_fields)
+        case LogFormat.SYSLOG:
+            return read_syslog(path)
 
 
 def _is_blank(value: Any) -> bool:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -375,9 +376,120 @@ def map_windows(record: RawRecord) -> NormalizedEvent:
     )
 
 
+# ---- linux syslog (sshd, sudo) -----------------------------------------------------------
+
+_SSH_ACCEPTED = re.compile(
+    r"^Accepted (?P<method>\S+) for (?P<user>\S+) from (?P<ip>\S+) port (?P<port>\d+)"
+)
+_SSH_FAILED = re.compile(
+    r"^Failed (?P<method>\S+) for (?P<invalid>invalid user )?(?P<user>\S+) "
+    r"from (?P<ip>\S+) port (?P<port>\d+)"
+)
+_SSH_CLOSED = re.compile(r"session closed for user (?P<user>\S+)")
+_SSH_DISCONNECTED = re.compile(
+    r"^Disconnected from user (?P<user>\S+) (?P<ip>\S+) port (?P<port>\d+)"
+)
+_SUDO = re.compile(r"^\s*(?P<actor>\S+) : .*?USER=(?P<as_user>\S+) ; COMMAND=(?P<command>.+)$")
+_SUDO_GROUP_ADD = re.compile(
+    r"usermod\s+(?:-\w+\s+)*-\w*G\w*\s+(?P<groups>\S+)\s+(?P<user>[\w.-]+)"
+    r"|gpasswd\s+-a\s+(?P<user2>[\w.-]+)\s+(?P<group2>\S+)"
+)
+# The account name is the last argument; options may take values (useradd -s /bin/bash x).
+_SUDO_USERADD = re.compile(r"(?:^|/)(?:useradd|adduser)\b.*?\s(?P<user>[\w.-]+)\s*$")
+_SUDO_PASSWD = re.compile(r"(?:^|/)passwd\s+(?P<user>[\w.-]+)\s*$")
+
+
+def _sudo_event(command: str) -> tuple[EventType, str | None, str | None]:
+    """(event type, target account, reason) for a sudo command line."""
+    if m := _SUDO_GROUP_ADD.search(command):
+        target = m.group("user") or m.group("user2")
+        groups = m.group("groups") or m.group("group2")
+        return EventType.ADMIN_PRIVILEGE_CHANGE, target, f"added to group: {groups}"
+    if m := _SUDO_USERADD.search(command):
+        return EventType.ADMIN_USER_CREATED, m.group("user"), None
+    if m := _SUDO_PASSWD.search(command):
+        return EventType.ADMIN_PASSWORD_RESET, m.group("user"), None
+    return EventType.UNKNOWN, None, None
+
+
+def _ssh_fields(m: re.Match[str]) -> dict[str, Any]:
+    fields: dict[str, Any] = {
+        "username": clean_username(m["user"]),
+        "source_ip": clean_ip(m["ip"], "ip"),
+    }
+    if "port" in m.groupdict():
+        fields["source_port"] = to_int(m["port"], "port", 0, 65535)
+    return fields
+
+
+def map_syslog(record: RawRecord) -> NormalizedEvent:
+    d = record.data
+    program = (clean_str(d.get("program")) or "").lower()
+    message = clean_str(d.get("message")) or ""
+    host = clean_str(d.get("host"))
+    metadata: dict[str, Any] = {"program": program, "pid": d.get("pid")}
+    fields: dict[str, Any] = {}
+    event_type, outcome = EventType.UNKNOWN, EventOutcome.UNKNOWN
+
+    if program == "sshd":
+        if m := _SSH_ACCEPTED.match(message):
+            event_type, outcome = EventType.AUTH_LOGIN_SUCCESS, EventOutcome.SUCCESS
+            metadata["auth_method"] = m["method"]
+            fields = _ssh_fields(m)
+        elif m := _SSH_FAILED.match(message):
+            event_type, outcome = EventType.AUTH_LOGIN_FAILURE, EventOutcome.FAILURE
+            metadata["auth_method"] = m["method"]
+            metadata["reason"] = "unknown user" if m["invalid"] else "invalid password"
+            fields = _ssh_fields(m)
+        elif m := _SSH_DISCONNECTED.match(message):
+            event_type, outcome = EventType.AUTH_LOGOUT, EventOutcome.SUCCESS
+            fields = _ssh_fields(m)
+        elif m := _SSH_CLOSED.search(message):
+            event_type, outcome = EventType.AUTH_LOGOUT, EventOutcome.SUCCESS
+            fields = {"username": clean_username(m["user"])}
+    elif program == "sudo" and (m := _SUDO.match(message)):
+        command = m["command"].strip()
+        metadata.update(command=command, run_as=m["as_user"])
+        event_type, target, reason = _sudo_event(command)
+        if event_type is not EventType.UNKNOWN:
+            outcome = EventOutcome.SUCCESS
+        if reason:
+            metadata["reason"] = reason
+        fields = {"username": clean_username(m["actor"]), "target_username": clean_username(target)}
+
+    who = fields.get("username") or "unknown account"
+    if event_type is EventType.UNKNOWN:
+        # Kept, not dropped: e.g. "Invalid user x from ..." or routine sudo commands.
+        text = f"{program or 'syslog'} on {host}: {message}"[:500]
+    elif event_type.category.value == "administration":
+        verb = event_type.value.split(".", 1)[1].replace(".", " ")
+        text = f"{who} performed {verb} on {fields.get('target_username') or '-'} via sudo"
+    else:
+        verb = {
+            EventType.AUTH_LOGIN_SUCCESS: "SSH login by",
+            EventType.AUTH_LOGIN_FAILURE: "SSH login failure for",
+            EventType.AUTH_LOGOUT: "SSH logout by",
+        }[event_type]
+        text = f"{verb} {who}" + (f" from {fields['source_ip']}" if fields.get("source_ip") else "")
+    if metadata.get("reason"):
+        text += f" ({metadata['reason']})"
+
+    return build_event(
+        record,
+        event_type,
+        outcome=outcome,
+        hostname=host,
+        resource=host,
+        description=text,
+        metadata=metadata,
+        **fields,
+    )
+
+
 MAPPERS: dict[str, Mapper] = {
     "auth": map_auth,
     "firewall": map_firewall,
     "web": map_web,
     "windows": map_windows,
+    "syslog": map_syslog,
 }

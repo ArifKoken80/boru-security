@@ -86,7 +86,7 @@ Every ID is a content hash, so `save_analysis` can run any number of times:
 - **Investigation state is never overwritten:** a re-analysis does not reset an incident
   an analyst has already closed.
 
-Loading the sample data twice inserts 2 258 events the first time and 0 the second
+Loading the sample data twice inserts 2 335 events the first time and 0 the second
 (tested).
 
 ## Query safety

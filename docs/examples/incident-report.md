@@ -12,7 +12,7 @@
 | Activity window | 2026-11-26 22:30:49 UTC → 2026-11-26 22:38:29 UTC |
 | Source IPs | 192.0.2.77 |
 | Accounts | deniz.kaya |
-| Generated | 2026-11-30 21:04:10 UTC by analyst.a (BÖRÜ 0.1.0) |
+| Generated | 2026-12-01 13:42:53 UTC by analyst.a (BÖRÜ 0.1.0) |
 
 ## Summary
 
@@ -86,7 +86,7 @@ Recommended investigation steps:
 - **Detected:** 2026-11-26 22:38:29 UTC
 - **Entity:** username = deniz.kaya
 - **MITRE ATT&CK:** T1078
-- **Why it fired:** 'deniz.kaya' logged in at 22:38 UTC from 192.0.2.77; the closest of their 5 other logins is at 08:35 (9.9 h away, tolerance 4.5 h).
+- **Why it fired:** 'deniz.kaya' logged in at 22:38 UTC from 192.0.2.77; the closest of their 10 other logins is at 08:35 (9.9 h away, tolerance 4.5 h).
 
 Recommended investigation steps:
 
@@ -102,7 +102,7 @@ Recommended investigation steps:
   "nearest_baseline_hour_utc": "08:35",
   "distance_hours": 9.93,
   "tolerance_hours": 4.5,
-  "baseline_login_count": 5,
+  "baseline_login_count": 10,
   "source_ip": "192.0.2.77"
 }
 ```
@@ -127,14 +127,14 @@ Recommended investigation steps:
 
 **Notes**
 
-- 2026-11-30 21:04:06 UTC, **analyst.a**: Firewall shows 8 denied probes on SSH/RDP/SMB from 192.0.2.77 before the login. Contacted user via phone: user denies logging in at 22:38 UTC.
+- 2026-12-01 13:42:50 UTC, **analyst.a**: Firewall shows 8 denied probes on SSH/RDP/SMB from 192.0.2.77 before the login. Contacted user via phone: user denies logging in at 22:38 UTC.
 
 **Audit history**
 
 | When | Actor | Action | Change | Comment |
 |---|---|---|---|---|
-| 2026-11-30 21:04:01 UTC | system | created |  → new | Incident created by analysis. |
-| 2026-11-30 21:04:03 UTC | soc.lead | assigned |  → analyst.a |  |
-| 2026-11-30 21:04:05 UTC | analyst.a | status\_changed | new → investigating |  |
-| 2026-11-30 21:04:06 UTC | analyst.a | note\_added |  | Firewall shows 8 denied probes on SSH/RDP/SMB from 192.0.2.77 before the login. Contacted user via phone: user denies logging in at 22:38 UTC. |
-| 2026-11-30 21:04:07 UTC | analyst.a | status\_changed | investigating → resolved | Credential misuse likely: password reset, sessions revoked, IP blocked at perimeter. MFA enforced for the account. |
+| 2026-12-01 13:42:47 UTC | system | created |  → new | Incident created by analysis. |
+| 2026-12-01 13:42:48 UTC | soc.lead | assigned |  → analyst.a |  |
+| 2026-12-01 13:42:49 UTC | analyst.a | status\_changed | new → investigating |  |
+| 2026-12-01 13:42:50 UTC | analyst.a | note\_added |  | Firewall shows 8 denied probes on SSH/RDP/SMB from 192.0.2.77 before the login. Contacted user via phone: user denies logging in at 22:38 UTC. |
+| 2026-12-01 13:42:51 UTC | analyst.a | status\_changed | investigating → resolved | Credential misuse likely: password reset, sessions revoked, IP blocked at perimeter. MFA enforced for the account. |
