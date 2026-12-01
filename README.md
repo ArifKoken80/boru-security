@@ -19,7 +19,8 @@ BÖRÜ ingests security logs, normalizes them into one event model, detects susp
 activity with explainable rules, correlates related alerts into incidents, ranks them with a
 transparent risk score, and gives an analyst a dashboard to investigate and report on them.
 
-The name means *wolf* in Old Turkic: an animal known for vigilance and for protecting its pack.
+*Börü* means **wolf** in Old Turkic. The emblem is **Asena**, the she-wolf of the Old Turkic
+origin legend, drawn howling inside a shield in the red and white of the Turkish flag.
 
 > **Scope.** BÖRÜ is an educational, defensive security analytics project built to show how
 > SIEM and SOC tooling works end to end. It is **not** a replacement for a production SIEM.
@@ -30,7 +31,7 @@ The name means *wolf* in Old Turkic: an animal known for vigilance and for prote
 ## Contents
 
 [What it does](#what-it-does) · [Quick start](#quick-start) · [Screenshots](#screenshots) ·
-[Architecture](#architecture) · [Detection rules](#detection-rules) ·
+[Identity and language](#identity-and-language) · [Architecture](#architecture) · [Detection rules](#detection-rules) ·
 [Sample data](#sample-data) · [Testing](#testing) · [Security scope](#security-scope) ·
 [Documentation](#documentation) · [Roadmap](#roadmap)
 
@@ -82,9 +83,33 @@ Run `uv run boru --help` for all commands. Your own **authorized** logs can be l
 | | |
 |---|---|
 | ![Investigation view with risk breakdown](docs/images/investigations.png) | ![Incident timeline](docs/images/timeline.png) |
-| **Investigation:** why alerts were grouped, and each factor's share of the risk score | **Timeline:** 8 firewall denials, then a successful login; both alerts fire at that moment |
+| **Investigation:** why alerts were grouped, and each factor's share of the risk score | **Timeline:** six failed RDP logons in the Windows log, then a successful one; both alerts fire at that moment |
 | ![Analytics view](docs/images/analytics.png) | |
 | **Analytics:** daily volume by source, authentication failures by hour, top sources | |
+
+Screenshots show the Turkish interface (the default); switch to English in the sidebar.
+
+## Identity and language
+
+**Asena.** In the Old Turkic origin legend, a she-wolf named Asena raised the only survivor of
+a destroyed tribe and became the ancestor of the Ashina, the ruling clan of the Göktürks. In the
+Ergenekon legend, a grey wolf leads the Turks out of the mountains. A wolf that watches, guides
+and protects fits a defensive security tool, which is why the project carries her name and image.
+
+**Colours.** The interface uses the red (`#E30A17`) and white of the Turkish flag on a neutral
+charcoal surface:
+
+- Flag red marks the interface chrome only: the top rule, the active page, buttons and the
+  emblem. It never encodes data.
+- Data colours were chosen separately and checked for colour-vision deficiency and contrast:
+  - severity uses a single-hue ordinal ramp,
+  - log sources use blue, aqua, amber and white (white is always drawn dashed).
+- The crescent and star are intentionally **not** part of the emblem: Turkish flag law
+  (Law No. 2893) does not allow the flag or its likeness to be used in logos.
+
+**Language.** The dashboard interface is Turkish by default, with English one click away in the
+sidebar (or `BORU_UI_LANGUAGE=en`). Rule names, alert reasons and reports stay in English so
+that they match MITRE ATT&CK terminology and can be shared as-is.
 
 ## Architecture
 

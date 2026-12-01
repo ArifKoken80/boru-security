@@ -41,6 +41,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "DTZ"]
+# Turkish UI strings legitimately use the dotless/dotted i (ı, İ).
+allowed-confusables = ["ı", "İ"]
 
 [tool.coverage.run]
 source = ["boru"]

@@ -3,9 +3,10 @@
 import streamlit as st
 
 from boru.dashboard import charts, data, theme, ui
+from boru.dashboard.i18n import fmt_int, t
 from boru.storage.queries import EventFilter
 
-ui.header("Overview", "Security posture for the loaded dataset, highest risk first.")
+ui.header("overview.title", "overview.subtitle")
 if not ui.require_data():
     st.stop()
 
@@ -14,53 +15,58 @@ ov = data.overview(url)
 sev = ov["alerts_by_severity"]
 ui.kpi_row(
     [
-        ("Events", f"{ov['total_events']:,}", "normalized, all sources"),
+        (t("kpi.events"), fmt_int(ov["total_events"]), t("kpi.events_hint")),
         (
-            "Alerts",
+            t("kpi.alerts"),
             ov["total_alerts"],
-            f"{sev.get('high', 0) + sev.get('critical', 0)} high or critical",
+            t("kpi.alerts_hint", n=sev.get("high", 0) + sev.get("critical", 0)),
         ),
-        ("Open incidents", ov["open_incidents"], f"of {ov['total_incidents']} total"),
-        ("High-priority open", ov["high_priority_open"], "risk priority high or critical"),
-        ("High-risk sources", len(ov["high_risk_sources"]), "IPs in high-priority open incidents"),
+        (t("kpi.open"), ov["open_incidents"], t("kpi.open_hint", n=ov["total_incidents"])),
+        (t("kpi.high_open"), ov["high_priority_open"], t("kpi.high_open_hint")),
+        (t("kpi.sources"), len(ov["high_risk_sources"]), t("kpi.sources_hint")),
     ]
 )
 ui.indicator_note()
 
 left, right = st.columns([2, 1], gap="large")
 with left:
-    st.subheader("Event volume by source")
+    st.subheader(t("overview.volume"))
     st.plotly_chart(charts.event_volume(data.events_frame(url, EventFilter())), width="stretch")
 with right:
-    st.subheader("Incidents by priority")
+    st.subheader(t("overview.by_priority"))
     st.plotly_chart(
-        charts.ordered_bars(ov["incidents_by_priority"], theme.PRIORITY_ORDER, title="incidents"),
+        charts.ordered_bars(
+            ov["incidents_by_priority"], theme.PRIORITY_ORDER, title=t("chart.incidents")
+        ),
         width="stretch",
     )
 
-st.subheader("Work queue")
-st.caption("Incidents ordered by risk score. Open one in **Investigations** to work on it.")
-incidents = data.incidents(url)
+st.subheader(t("overview.queue"))
+st.caption(t("overview.queue_hint"))
+queue = data.incidents(url).assign(
+    risk_priority=lambda d: d["risk_priority"].map(theme.severity_label),
+    status=lambda d: d["status"].map(theme.status_label),
+)
 st.dataframe(
-    incidents[["risk_score", "risk_priority", "status", "alert_count", "title", "first_seen"]],
+    queue[["risk_score", "risk_priority", "status", "alert_count", "title", "first_seen"]],
     hide_index=True,
     width="stretch",
     column_config={
         "risk_score": st.column_config.ProgressColumn(
-            "Risk", min_value=0, max_value=100, format="%.1f"
+            t("col.risk"), min_value=0, max_value=100, format="%.1f"
         ),
-        "risk_priority": "Priority",
-        "status": "Status",
-        "alert_count": st.column_config.NumberColumn("Alerts", width="small"),
-        "title": st.column_config.TextColumn("Incident", width="large"),
+        "risk_priority": t("col.priority"),
+        "status": t("col.status"),
+        "alert_count": st.column_config.NumberColumn(t("col.alerts"), width="small"),
+        "title": st.column_config.TextColumn(t("col.incident"), width="large"),
         "first_seen": st.column_config.DatetimeColumn(
-            "First seen (UTC)", format="YYYY-MM-DD HH:mm"
+            t("col.first_seen"), format="DD.MM.YYYY HH:mm"
         ),
     },
 )
 
 if ov["high_risk_sources"]:
-    st.subheader("High-risk sources")
+    st.subheader(t("overview.sources"))
     st.markdown(
         " ".join(
             f'<span class="boru-badge">{theme.esc(ip)}</span>' for ip in ov["high_risk_sources"]
@@ -68,17 +74,18 @@ if ov["high_risk_sources"]:
         unsafe_allow_html=True,
     )
 
-st.subheader("Recent alerts")
-recent = data.alerts(url).head(8)
+st.subheader(t("overview.recent"))
+recent = data.alerts(url).head(8).assign(severity=lambda d: d["severity"].map(theme.severity_label))
 st.dataframe(
     recent[["detected_at", "severity", "rule_id", "entity_value", "reason"]],
     hide_index=True,
     width="stretch",
     column_config={
-        "detected_at": st.column_config.DatetimeColumn("Detected (UTC)", format="MM-DD HH:mm"),
-        "severity": "Severity",
-        "rule_id": "Rule",
-        "entity_value": "Entity",
-        "reason": st.column_config.TextColumn("Why it fired", width="large"),
+        "detected_at": st.column_config.DatetimeColumn(t("col.detected"), format="DD.MM HH:mm"),
+        "severity": t("col.severity"),
+        "rule_id": t("col.rule"),
+        "entity_value": t("col.entity"),
+        "reason": st.column_config.TextColumn(t("col.reason"), width="large"),
     },
 )
+st.caption(t("common.engine_language"))

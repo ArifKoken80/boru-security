@@ -6,15 +6,16 @@ import streamlit as st
 
 from boru.core.exceptions import SchemaMissingError, SchemaOutdatedError
 from boru.dashboard import data, theme
+from boru.dashboard.i18n import t
 
 
 def apply_theme() -> None:
     st.markdown(theme.CSS, unsafe_allow_html=True)
 
 
-def header(title: str, subtitle: str) -> None:
-    st.title(title)
-    st.caption(subtitle)
+def header(title_key: str, subtitle_key: str) -> None:
+    st.title(t(title_key))
+    st.caption(t(subtitle_key))
 
 
 def require_data() -> bool:
@@ -28,13 +29,10 @@ def require_data() -> bool:
         st.error(str(exc))
         return False
     except Exception as exc:  # database file unreadable, wrong URL, …
-        st.error(f"Cannot open the database: {exc}")
+        st.error(t("common.db_error", error=exc))
         return False
     if not ready:
-        st.info(
-            "No data loaded yet. Run `uv run boru demo` to load the synthetic sample week, "
-            "or `uv run boru load PATH:SOURCE` for your own (authorized) logs."
-        )
+        st.info(t("common.no_data"))
         return False
     return True
 
@@ -46,8 +44,6 @@ def kpi_row(items: list[tuple[str, object, str]]) -> None:
 
 def indicator_note() -> None:
     st.markdown(
-        '<div class="boru-note">Alerts and incidents are risk indicators for investigation, '
-        "not confirmed compromises. Risk score is a heuristic triage priority, not a "
-        "probability.</div>",
+        f'<div class="boru-note">{theme.esc(t("common.indicator_note"))}</div>',
         unsafe_allow_html=True,
     )

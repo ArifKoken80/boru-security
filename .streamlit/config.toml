@@ -1,9 +1,10 @@
 [theme]
 base = "dark"
-primaryColor = "#2cc5c5"
-backgroundColor = "#0b1220"
-secondaryBackgroundColor = "#111a2b"
-textColor = "#e6edf5"
+# Turkish flag red for interactive chrome; charcoal surface; white text.
+primaryColor = "#e30a17"
+backgroundColor = "#0e0f11"
+secondaryBackgroundColor = "#17181b"
+textColor = "#f5f5f5"
 
 [server]
 headless = false

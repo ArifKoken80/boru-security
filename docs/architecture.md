@@ -12,7 +12,7 @@ on its own and the whole flow can be tested end to end.
 | **BÖRÜ Detect** | `detection` | Seven configurable, explainable detection rules; rule engine with fail-fast config and per-rule isolation |
 | **BÖRÜ Trace** | `correlation`, `scoring` | Multi-stage sequence rules; alert-to-incident grouping; explainable risk scoring |
 | **Persistence & workflow** | `storage`, `investigation` | SQLAlchemy models, Alembic migrations, idempotent loading, queries; investigation state machine with audit trail |
-| **BÖRÜ Insight** | `dashboard` | Streamlit dashboard: overview, events, detections, investigations, analytics, reports |
+| **BÖRÜ Insight** | `dashboard` | Streamlit dashboard (Turkish / English interface): overview, events, detections, investigations, analytics, reports |
 | **BÖRÜ Report** | `reporting` | Incident and summary reports in Markdown, HTML and JSON |
 
 ## Data flow

@@ -46,6 +46,7 @@ defaults (`src/boru/core/config.py`). Copy `.env.example` to start.
 | `BORU_DATABASE_URL` | `sqlite:///<repo>/data/boru.db` | SQLAlchemy URL |
 | `BORU_LOG_LEVEL` | `INFO` | `DEBUG` … `CRITICAL` |
 | `BORU_LOG_JSON` | `false` | JSON log lines (used in Docker) |
+| `BORU_UI_LANGUAGE` | `tr` | Default dashboard language (`tr` or `en`); viewers can switch in the sidebar |
 | `BORU_MAX_FILE_SIZE_MB` | `100` | Per-file ingestion limit |
 
 Detection thresholds, correlation windows and risk weights live in `config/rules.yaml`.
@@ -83,6 +84,8 @@ docs/
 - **Never drop input silently.** Report every rejected item with its location and reason.
 - **Explain every finding.** A rule must fill `reason`, `evidence`, `event_ids` and
   `recommended_actions`.
+- **Translate interface text.** Every dashboard label goes through `dashboard/i18n.t()`;
+  a test fails if any key is missing a Turkish or English entry.
 - **Escape untrusted text.** Anything from logs that reaches HTML must go through
   `html.escape` (`dashboard/theme.esc`, `reporting/render.h`).
 - **Tests come with the change.** A new rule needs positive and negative tests, and the

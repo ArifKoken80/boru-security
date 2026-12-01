@@ -37,6 +37,9 @@ class Settings(BaseSettings):
         default=False, description="Emit logs as JSON lines (useful in containers/CI)."
     )
 
+    ui_language: Literal["tr", "en"] = Field(
+        default="tr", description="Default dashboard language (viewers can switch)."
+    )
     max_file_size_mb: int = Field(default=100, gt=0, description="Per-file ingestion limit.")
 
     data_dir: Path = PROJECT_ROOT / "data"

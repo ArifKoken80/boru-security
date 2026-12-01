@@ -4,13 +4,15 @@ from datetime import UTC, datetime, time, timedelta
 
 import streamlit as st
 
-from boru.dashboard import data, ui
+from boru.dashboard import data, theme, ui
+from boru.dashboard.i18n import fmt_int, t
+from boru.ingestion import KNOWN_SOURCES
 from boru.models.event import EventType
 from boru.storage.queries import EventFilter
 
 PAGE_SIZE = 100
 
-ui.header("Events", "Search and filter normalized events. All times are UTC.")
+ui.header("events.title", "events.subtitle")
 if not ui.require_data():
     st.stop()
 
@@ -20,14 +22,20 @@ lo, hi = data.bounds(url)
 with st.container(border=True):
     c1, c2, c3 = st.columns([2, 2, 3])
     dates = c1.date_input(
-        "Date range (UTC)", value=(lo.date(), hi.date()), min_value=lo.date(), max_value=hi.date()
+        t("common.date_range"),
+        value=(lo.date(), hi.date()),
+        min_value=lo.date(),
+        max_value=hi.date(),
+        format="DD.MM.YYYY",
     )
-    sources = c2.multiselect("Source", ["auth", "firewall", "web"])
-    types = c3.multiselect("Event type", [t.value for t in EventType if t is not EventType.UNKNOWN])
+    sources = c2.multiselect(t("events.source"), sorted(KNOWN_SOURCES))
+    types = c3.multiselect(
+        t("events.type"), [et.value for et in EventType if et is not EventType.UNKNOWN]
+    )
     c4, c5, c6 = st.columns([2, 2, 3])
-    ip = c4.text_input("Source IP", placeholder="e.g. 203.0.113.45").strip() or None
-    user = c5.text_input("Username", placeholder="e.g. svc.backup").strip() or None
-    search = c6.text_input("Search description", placeholder="e.g. domain admins").strip() or None
+    ip = c4.text_input(t("events.ip"), placeholder="203.0.113.45").strip() or None
+    user = c5.text_input(t("events.user"), placeholder="svc.backup").strip() or None
+    search = c6.text_input(t("events.search"), placeholder="domain admins").strip() or None
 
 start_date, end_date = (
     dates if isinstance(dates, tuple) and len(dates) == 2 else (lo.date(), hi.date())
@@ -45,16 +53,19 @@ f = EventFilter(
 _, total = data.events_page(url, f, 1, 0)
 pages = max(1, -(-total // PAGE_SIZE))
 top = st.columns([3, 1])
-top[0].markdown(f"**{total:,}** matching events · newest first")
-page = top[1].number_input("Page", min_value=1, max_value=pages, value=1, step=1)
+top[0].markdown(t("events.matching", n=fmt_int(total)))
+page = top[1].number_input(t("events.page"), min_value=1, max_value=pages, value=1, step=1)
 df, _ = data.events_page(url, f, PAGE_SIZE, (page - 1) * PAGE_SIZE)
 
 if df.empty:
-    st.info("No events match these filters.")
+    st.info(t("events.none"))
     st.stop()
 
+table = df.assign(severity=df["severity"].map(theme.severity_label))
 selection = st.dataframe(
-    df[["timestamp", "source", "event_type", "severity", "source_ip", "username", "description"]],
+    table[
+        ["timestamp", "source", "event_type", "severity", "source_ip", "username", "description"]
+    ],
     hide_index=True,
     width="stretch",
     height=420,
@@ -62,27 +73,30 @@ selection = st.dataframe(
     selection_mode="single-row",
     key="events_table",
     column_config={
-        "timestamp": st.column_config.DatetimeColumn("Time (UTC)", format="YYYY-MM-DD HH:mm:ss"),
-        "event_type": "Type",
-        "source_ip": "Source IP",
-        "description": st.column_config.TextColumn("Description", width="large"),
+        "timestamp": st.column_config.DatetimeColumn(t("col.time"), format="DD.MM.YYYY HH:mm:ss"),
+        "source": t("col.source"),
+        "event_type": t("col.type"),
+        "severity": t("col.severity"),
+        "source_ip": t("col.source_ip"),
+        "username": t("col.username"),
+        "description": st.column_config.TextColumn(t("col.description"), width="large"),
     },
 )
-st.caption(f"Page {page} of {pages}. Select a row to see the raw event and its provenance.")
+st.caption(t("events.page_hint", page=page, pages=pages))
 
 rows = selection.selection.rows if selection else []
 if rows:
     event = df.iloc[rows[0]]
-    st.subheader("Event details")
+    st.subheader(t("events.details"))
     a, b = st.columns(2)
     with a:
         st.markdown(f"**{event['event_type']}** · `{event['event_id']}`")
-        st.markdown(event["description"])
-        st.markdown("**Provenance**")
+        st.text(event["description"])
+        st.markdown(f"**{t('events.provenance')}**")
         st.json(event["provenance"])
         if event["metadata"]:
-            st.markdown("**Metadata**")
+            st.markdown(f"**{t('events.metadata')}**")
             st.json(event["metadata"])
     with b:
-        st.markdown("**Raw event (as ingested)**")
+        st.markdown(f"**{t('events.raw')}**")
         st.json(event["raw_event"])
