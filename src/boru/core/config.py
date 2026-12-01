@@ -50,6 +50,16 @@ class Settings(BaseSettings):
     )
 
     @property
+    def database_url_safe(self) -> str:
+        """The database URL with any password masked, for logs and terminal output."""
+        from sqlalchemy.engine import make_url
+
+        try:
+            return make_url(self.database_url).render_as_string(hide_password=True)
+        except Exception:  # unparsable URL: never echo it, it may contain a secret
+            return "<unparsable database URL>"
+
+    @property
     def samples_dir(self) -> Path:
         return self.data_dir / "samples"
 
