@@ -115,6 +115,21 @@ def doc(**fields):
         ("f", None, None, True),  # null: field absent
         ("f", None, "x", False),
         ("missing", "x", None, False),
+        # value-transforming modifiers
+        ("f|cased", "Admin", "Admin", True),
+        ("f|cased", "Admin", "admin", False),
+        ("f|base64|contains", "/etc/passwd", "x L2V0Yy9wYXNzd2Q= y", True),
+        ("f|base64", "/etc/passwd", "l2v0yy9wyxnzd2q=", False),  # base64 is case-sensitive
+        ("f|base64offset|contains", "http://", "aHR0cDovL3p6", True),
+        ("f|base64offset|contains", "http://", "eGh0dHA6Ly96eg==", True),
+        ("f|base64offset|contains", "http://", "eHlodHRwOi8veno=", True),
+        ("f|base64offset|contains", "http://", "c29tZXRoaW5nIGVsc2U=", False),
+        ("f|windash|contains", "-enc", "powershell /enc AAA", True),
+        ("f|windash|contains", "-enc", "powershell " + chr(0x2013) + "enc AAA", True),
+        ("f|windash|contains", "-enc", "powershell +enc AAA", False),
+        ("f|exists", True, "x", True),
+        ("f|exists", True, None, False),
+        ("f|exists", False, None, True),
     ],
 )
 def test_field_matching(spec, value, actual, expected):
@@ -124,11 +139,15 @@ def test_field_matching(spec, value, actual, expected):
 @pytest.mark.parametrize(
     ("spec", "value", "message"),
     [
-        ("f|base64", "x", "unsupported modifier"),
+        ("f|utf16le", "x", "unsupported modifier"),
         ("f|re", "(", "invalid regular expression"),
         ("f|cidr", "10.0.0.0/99", "invalid CIDR"),
         ("f|gt", "many", "needs a number"),
         ("f", [], "empty value list"),
+        ("f|exists", "yes", "takes true or false"),
+        ("f|exists|contains", True, "takes true or false"),
+        ("f|base64offset", "x", "requires 'contains'"),
+        ("f|windash|contains|all", ["-a", "-b"], "'all' cannot be combined"),
     ],
 )
 def test_field_errors(spec, value, message):
@@ -219,7 +238,7 @@ def test_load_rule_metadata(tmp_path):
         ("- just a list\n", "top level must be a mapping"),
         ("title: x\n", "missing 'title' or 'detection'"),
         (BASE + "detection:\n  keywords: [evil]\n  condition: keywords\n", "keyword"),
-        (BASE + "detection:\n  s: {f|base64offset: x}\n  condition: s\n", "unsupported modifier"),
+        (BASE + "detection:\n  s: {f|expand: x}\n  condition: s\n", "unsupported modifier"),
         (BASE + "detection:\n  s: {f: x}\n  condition: s\n  timeframe: 1w\n", "timeframe"),
         (
             BASE.replace("level: high", "level: severe")
