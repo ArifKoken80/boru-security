@@ -126,7 +126,7 @@ jobs:
         run: |
           out="$(docker run --rm boru-security:ci boru sigma list)"
           echo "$out"
-          echo "$out" | grep -q "4 loaded, 0 skipped."
+          echo "$out" | grep -q "5 alerting, 2 building block(s), 0 skipped."
       - name: Analysis inside the container
         run: docker run --rm boru-security:ci sh -c "boru db upgrade && boru load && boru analyze"
       - name: Dashboard becomes healthy

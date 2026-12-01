@@ -154,3 +154,12 @@ def test_score_is_deterministic():
     events = [make_event(T.AUTH_LOGIN_FAILURE, username="bob", source_ip="203.0.113.5")]
     alerts = [_alert("R", events, severity=Severity.HIGH)]
     assert _score(alerts, events) == _score(alerts, events)
+
+
+def test_sigma_temporal_correlation_counts_as_sequence_evidence():
+    events = [make_event(T.AUTH_LOGIN_FAILURE, username="deploy", source_ip="198.51.100.200")]
+    alert = _alert("SIGMA-12345678", events, "username", "deploy")
+    temporal = alert.model_copy(update={"evidence": {"correlation_type": "temporal_ordered"}})
+    counting = alert.model_copy(update={"evidence": {"correlation_type": "event_count"}})
+    assert _factor(_score([temporal], events), "sequence_evidence").points == 10
+    assert _factor(_score([counting], events), "sequence_evidence").points == 0

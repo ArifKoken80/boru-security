@@ -48,7 +48,7 @@ The factor points always add up to the score (verified by tests).
 
 | Incident | Score | Priority | Main contributors |
 |---|---:|---|---|
-| S9 SSH brute force → login → sudo (`deploy`) | 72.6 | **critical** | severity, five independent rules (three built-in, two Sigma), sequence, privileged activity |
+| S9 SSH brute force → login → sudo (`deploy`) | 80.1 | **critical** | critical-level Sigma correlation, six independent rules, sequence, privileged activity |
 | S8 failed RDP logons → success (`selin.aydin`) | 61.2 | **critical** | severity, three independent rules (one Sigma), sequence |
 | S3 denies → login (`192.0.2.77`) | 54.1 | high | severity, sequence, independent signals |
 | S2 password spraying (`198.51.100.23`) | 48.3 | high | severity, 15 accounts |
@@ -67,8 +67,9 @@ behaviour, and `tests/integration/test_scoring_scenarios.py` checks it.
 Two incidents reach `critical`.
 
 - **S9** is the one complete compromise chain in the sample: a brute force that succeeds,
-  followed by privilege escalation and a new account from the same session. Five rules
-  agree (three built-in, two Sigma), and the sequence and privileged-activity factors both
+  followed by privilege escalation and a new account from the same session. Six rules
+  agree: three built-in rules, one Sigma rule and two Sigma correlations. One of the
+  correlations has `critical` level, and the sequence and privileged-activity factors both
   apply. Each step on its own would be `medium` or `high`. Together they rank first in the
   work queue.
 - **S8** (failed RDP logons, then success) crosses the `critical` threshold because a third

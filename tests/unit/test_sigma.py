@@ -216,7 +216,6 @@ def test_load_rule_metadata(tmp_path):
 @pytest.mark.parametrize(
     ("body", "reason"),
     [
-        ("title: x\ncorrelation: {type: event_count}\n", "correlation rules"),
         ("- just a list\n", "top level must be a mapping"),
         ("title: x\n", "missing 'title' or 'detection'"),
         (BASE + "detection:\n  keywords: [evil]\n  condition: keywords\n", "keyword"),
@@ -354,7 +353,179 @@ def test_aggregation_counts_distinct_values(tmp_path):
 
 def test_shipped_rules_load_without_skips():
     result = load_rules([PROJECT_ROOT / "rules" / "sigma"])
-    assert len(result.rules) == 4 and result.skipped == []
+    assert len(result.rules) == 5 and len(result.reference_only) == 2 and result.skipped == []
+
+
+# ---- correlation rules ----------------------------------------------------------------------
+
+BASE_FAIL = """
+title: Auth failure
+name: auth_failure
+id: aaaaaaaa-0000-0000-0000-000000000001
+level: low
+logsource: {product: boru, service: auth}
+detection:
+  selection: {event_type: auth.login.failure}
+  condition: selection
+"""
+BASE_SUCCESS = """
+title: Auth success
+name: auth_success
+id: aaaaaaaa-0000-0000-0000-000000000002
+level: low
+logsource: {product: boru, service: auth}
+detection:
+  selection: {event_type: auth.login.success}
+  condition: selection
+"""
+
+
+def _corr(tmp_path, body: str, generate: bool = False):
+    (tmp_path / "fail.yml").write_text(BASE_FAIL, encoding="utf-8")
+    (tmp_path / "ok.yml").write_text(BASE_SUCCESS, encoding="utf-8")
+    header = "title: C\nid: cccccccc-0000-0000-0000-000000000001\nlevel: high\ncorrelation:\n"
+    gen = f"  generate: {'true' if generate else 'false'}\n"
+    (tmp_path / "corr.yml").write_text(
+        header + textwrap.indent(textwrap.dedent(body), "  ") + gen, encoding="utf-8"
+    )
+    return load_rules([tmp_path])
+
+
+def _corr_rule(result):
+    return next(r for r in result.rules if getattr(r, "corr_type", None))
+
+
+def _ok(seconds, user="bob", ip="198.51.100.9"):
+    return make_event(
+        T.AUTH_LOGIN_SUCCESS, seconds=seconds, username=user, source_ip=ip, source="auth"
+    )
+
+
+def test_event_count_and_generate_false(tmp_path):
+    result = _corr(
+        tmp_path,
+        """
+        type: event_count
+        rules: [auth_failure]
+        group-by: [source_ip]
+        timespan: 5m
+        condition: {gte: 4}
+    """,
+    )
+    assert [r.reference_name for r in result.reference_only] == ["auth_failure"]
+    rule = _corr_rule(result)
+    assert rule.evaluate([_auth_failure(i * 10) for i in range(3)]) == []
+    (alert,) = rule.evaluate([_auth_failure(i * 10) for i in range(4)])
+    assert (alert.entity_type, alert.entity_value) == ("source_ip", "198.51.100.9")
+    assert alert.evidence["correlation_type"] == "event_count"
+    assert alert.evidence["observed"] == 4
+
+
+def test_generate_true_keeps_base_rules_alerting(tmp_path):
+    result = _corr(
+        tmp_path,
+        """
+        type: event_count
+        rules: [auth_failure]
+        timespan: 5m
+        condition: {gt: 1}
+    """,
+        generate=True,
+    )
+    assert result.reference_only == []
+    assert {r.name for r in result.rules} >= {"Auth failure", "Auth success", "C"}
+
+
+def test_value_count_distinct_accounts(tmp_path):
+    rule = _corr_rule(
+        _corr(
+            tmp_path,
+            """
+        type: value_count
+        rules: [auth_failure]
+        group-by: [source_ip]
+        timespan: 30m
+        condition: {field: username, gte: 3}
+    """,
+        )
+    )
+    assert rule.evaluate([_auth_failure(i, user="bob") for i in range(10)]) == []
+    (alert,) = rule.evaluate([_auth_failure(i, user=f"u{i}") for i in range(3)])
+    assert "3 distinct username" in alert.reason
+
+
+def test_temporal_any_order(tmp_path):
+    rule = _corr_rule(
+        _corr(
+            tmp_path,
+            """
+        type: temporal
+        rules: [auth_failure, auth_success]
+        group-by: [username]
+        timespan: 10m
+    """,
+        )
+    )
+    assert len(rule.evaluate([_ok(0), _auth_failure(60)])) == 1  # success first is fine
+    assert rule.evaluate([_auth_failure(0), _ok(3600)]) == []  # too far apart
+
+
+def test_temporal_ordered_requires_order(tmp_path):
+    rule = _corr_rule(
+        _corr(
+            tmp_path,
+            """
+        type: temporal_ordered
+        rules: [auth_failure, auth_success]
+        group-by: [username]
+        timespan: 10m
+    """,
+        )
+    )
+    assert rule.evaluate([_ok(0), _auth_failure(60)]) == []  # wrong order
+    (alert,) = rule.evaluate([_auth_failure(0), _auth_failure(30), _ok(90)])
+    assert alert.entity_value == "bob"
+    assert len(alert.event_ids) == 3
+    assert rule.evaluate([_auth_failure(0, user="a"), _ok(30, user="b")]) == []  # other group
+
+
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        ("type: near\nrules: [auth_failure]\ntimespan: 5m\n", "unsupported correlation type"),
+        ("type: event_count\nrules: [nope]\ntimespan: 5m\ncondition: {gte: 2}\n", "not found"),
+        ("type: event_count\nrules: []\ntimespan: 5m\ncondition: {gte: 2}\n", "non-empty"),
+        ("type: event_count\nrules: [auth_failure]\ncondition: {gte: 2}\n", "timespan"),
+        (
+            "type: event_count\nrules: [auth_failure]\ntimespan: 5m\ncondition: {lt: 2}\n",
+            "gt' or 'gte",
+        ),
+        (
+            "type: event_count\nrules: [auth_failure]\ntimespan: 5m\ncondition: {gte: many}\n",
+            "integer",
+        ),
+        (
+            "type: value_count\nrules: [auth_failure]\ntimespan: 5m\ncondition: {gte: 2}\n",
+            "condition.field",
+        ),
+        ("type: temporal\nrules: [auth_failure]\ntimespan: 5m\n", "at least two"),
+        (
+            "type: temporal\nrules: [auth_failure, auth_success]\ntimespan: 5m\n"
+            "aliases: {ip: {auth_failure: source_ip}}\n",
+            "aliases",
+        ),
+    ],
+)
+def test_unusable_correlations_are_skipped(tmp_path, body, reason):
+    result = _corr(tmp_path, body)
+    assert not any(getattr(r, "corr_type", None) for r in result.rules)
+    assert any(reason in why for _, why in result.skipped), result.skipped
+
+
+def test_load_rule_redirects_correlations(tmp_path):
+    path = write(tmp_path, "c.yml", "title: C\ncorrelation: {type: event_count}\n")
+    with pytest.raises(SigmaRuleError, match="load it together"):
+        load_rule(path)
 
 
 # ---- engine configuration -----------------------------------------------------------------

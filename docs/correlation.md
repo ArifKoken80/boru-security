@@ -86,9 +86,9 @@ Complexity is O(n log n) in the number of alerts.
 | S6 unusual login time | AUTH-002 | — |
 | S7 repeated 403s | ACCESS-001 | — |
 | S8 failed RDP logons → success | AUTH-002 + **CORR-002** + Sigma RDP rule | `source_ip=203.0.113.77` |
-| S9 SSH brute force → login → sudo | AUTH-001 + **CORR-002** + ADMIN-001 + two Sigma sudo rules | `source_ip=198.51.100.200`, `username=deploy` |
+| S9 SSH brute force → login → sudo | AUTH-001 + **CORR-002** + ADMIN-001 + Sigma `useradd` rule + two Sigma correlations | `source_ip=198.51.100.200`, `username=deploy` |
 
-19 alerts (4 from Sigma rules) → 9 incidents, exactly one per injected scenario. Sigma alerts join
+20 alerts (5 from Sigma rules and correlations) → 9 incidents, exactly one per injected scenario. Sigma alerts join
 the incident of the activity they describe; they never form a competing incident.
 (`tests/integration/test_correlation_scenarios.py`).
 

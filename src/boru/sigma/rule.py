@@ -134,6 +134,7 @@ class SigmaRule(DetectionRule):
     aggregation: Aggregation | None = None
     timeframe: timedelta | None = None
     kind: str = "sigma"
+    reference_name: str = ""  # Sigma "name", used by correlation rules to refer to this rule
 
     def __post_init__(self) -> None:
         self.severity = self.default_severity
@@ -222,16 +223,61 @@ class SigmaRule(DetectionRule):
         )
 
 
-def load_rule(path: Path) -> SigmaRule:
-    """Parse one Sigma YAML file. Raises SigmaRuleError with a reason if it can't be used."""
+def read_document(path: Path) -> dict[str, Any]:
     try:
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         raise SigmaRuleError(f"cannot read: {exc}") from None
     if not isinstance(doc, dict):
         raise SigmaRuleError("not a Sigma rule (top level must be a mapping)")
+    return doc
+
+
+def rule_identity(doc: dict[str, Any]) -> tuple[str, str]:
+    """(BÖRÜ rule ID, Sigma id) derived from the Sigma id, or the title if there is none."""
+    title = str(doc.get("title") or "").strip()
+    sigma_id = str(doc.get("id") or "")
+    digest = hashlib.sha256((sigma_id or title).encode()).hexdigest()[:8]
+    return f"SIGMA-{digest}", sigma_id
+
+
+def common_metadata(doc: dict[str, Any]) -> dict[str, Any]:
+    """Title, level, tags and false positives, shared by detection and correlation rules."""
+    title = str(doc.get("title") or "").strip()
+    if not title:
+        raise SigmaRuleError("missing 'title'")
+    level = str(doc.get("level", "medium")).lower()
+    if level not in LEVELS:
+        raise SigmaRuleError(f"unknown level '{level}'")
+    false_positives = [str(x) for x in doc.get("falsepositives") or [] if x]
+    actions = ["Review the matched events against the rule description."]
+    if false_positives:
+        actions.append("Known false positives: " + "; ".join(false_positives) + ".")
+    rule_id, sigma_id = rule_identity(doc)
+    return {
+        "rule_id": rule_id,
+        "sigma_id": sigma_id,
+        "name": title[:255],
+        "description": str(doc.get("description") or title).strip(),
+        "default_severity": LEVELS[level],
+        "mitre_attack": _mitre(doc.get("tags") or []),
+        "recommended_actions": tuple(actions),
+    }
+
+
+def load_rule(path: Path) -> SigmaRule:
+    """Parse one Sigma detection rule. Raises SigmaRuleError with a reason if unusable.
+
+    Correlation rules reference other rules, so they are loaded with their folder by
+    ``load_rules``.
+    """
+    doc = read_document(path)
     if "correlation" in doc:
-        raise SigmaRuleError("Sigma correlation rules are not supported")
+        raise SigmaRuleError("correlation rule: load it together with the rules it references")
+    return rule_from_document(doc, path)
+
+
+def rule_from_document(doc: dict[str, Any], path: Path) -> SigmaRule:
     title = str(doc.get("title") or "").strip()
     detection = doc.get("detection")
     if not title or not isinstance(detection, dict):
@@ -251,43 +297,27 @@ def load_rule(path: Path) -> SigmaRule:
         raise SigmaRuleError(str(exc)) from None
     timeframe = _parse_timeframe(detection["timeframe"]) if "timeframe" in detection else None
     source_filter = map_logsource(doc.get("logsource") or {})
-
-    level = str(doc.get("level", "medium")).lower()
-    if level not in LEVELS:
-        raise SigmaRuleError(f"unknown level '{level}'")
-    sigma_id = str(doc.get("id") or "")
-    digest = hashlib.sha256((sigma_id or title).encode()).hexdigest()[:8]
-    false_positives = [str(x) for x in doc.get("falsepositives") or [] if x]
-    actions = ["Review the matched events against the rule description."]
-    if false_positives:
-        actions.append("Known false positives: " + "; ".join(false_positives) + ".")
     return SigmaRule(
-        rule_id=f"SIGMA-{digest}",
-        name=title[:255],
-        description=str(doc.get("description") or title).strip(),
-        default_severity=LEVELS[level],
-        mitre_attack=_mitre(doc.get("tags") or []),
-        recommended_actions=tuple(actions),
+        **common_metadata(doc),
         path=str(path),
-        sigma_id=sigma_id,
         condition_text=str(condition),
         source_filter=source_filter,
         selections=selections,
         evaluator=evaluator,
         aggregation=aggregation,
         timeframe=timeframe,
+        reference_name=str(doc.get("name") or "").strip(),
     )
 
 
 @dataclass
 class SigmaLoadResult:
-    rules: list[SigmaRule] = field(default_factory=list)
+    rules: list[DetectionRule] = field(default_factory=list)  # rules that raise alerts
     skipped: list[tuple[str, str]] = field(default_factory=list)  # (file, reason)
+    reference_only: list[SigmaRule] = field(default_factory=list)  # used by correlations only
 
 
-def load_rules(paths: Iterable[Path]) -> SigmaLoadResult:
-    """Load every *.yml / *.yaml under ``paths``. Unusable rules are skipped with a reason."""
-    result = SigmaLoadResult()
+def _files(paths: Iterable[Path], result: SigmaLoadResult) -> list[Path]:
     files: list[Path] = []
     for p in paths:
         if p.is_dir():
@@ -296,17 +326,78 @@ def load_rules(paths: Iterable[Path]) -> SigmaLoadResult:
             files.append(p)
         else:
             result.skipped.append((str(p), "path does not exist"))
-    seen: dict[str, str] = {}
-    for file in files:
+    return files
+
+
+def _skip(result: SigmaLoadResult, file: Path | str, reason: str) -> None:
+    result.skipped.append((str(file), reason))
+    log.warning("sigma rule skipped: %s: %s", Path(file).name, reason)
+
+
+def load_rules(paths: Iterable[Path]) -> SigmaLoadResult:
+    """Load every *.yml / *.yaml under ``paths``. Unusable rules are skipped with a reason.
+
+    Two passes: detection rules first, then correlation rules, which are resolved against
+    the detection rules by Sigma ``name`` or ``id`` (file order does not matter). A detection
+    rule referenced only by correlations with ``generate: false`` raises no alerts of its own.
+    """
+    from boru.sigma.correlation import correlation_from_document
+
+    result = SigmaLoadResult()
+    documents: list[tuple[Path, dict[str, Any]]] = []
+    for file in _files(paths, result):
         try:
-            rule = load_rule(file)
+            documents.append((file, read_document(file)))
         except SigmaRuleError as exc:
-            result.skipped.append((str(file), str(exc)))
-            log.warning("sigma rule skipped: %s: %s", file.name, exc)
+            _skip(result, file, str(exc))
+
+    seen: dict[str, str] = {}
+    base: list[SigmaRule] = []
+    for file, doc in documents:
+        if "correlation" in doc:
+            continue
+        try:
+            rule = rule_from_document(doc, file)
+        except SigmaRuleError as exc:
+            _skip(result, file, str(exc))
             continue
         if rule.rule_id in seen:
-            result.skipped.append((str(file), f"duplicate of {seen[rule.rule_id]}"))
+            _skip(result, file, f"duplicate of {seen[rule.rule_id]}")
             continue
         seen[rule.rule_id] = file.name
-        result.rules.append(rule)
+        base.append(rule)
+
+    lookup: dict[str, SigmaRule] = {}
+    for rule in base:
+        for key in (rule.reference_name, rule.sigma_id):
+            if key:
+                lookup[key] = rule
+
+    correlations = []
+    generating: set[str] = set()  # base rules some correlation asks to keep alerting
+    referenced: set[str] = set()
+    for file, doc in documents:
+        if "correlation" not in doc:
+            continue
+        try:
+            corr = correlation_from_document(doc, file, lookup)
+        except SigmaRuleError as exc:
+            _skip(result, file, str(exc))
+            continue
+        if corr.rule_id in seen:
+            _skip(result, file, f"duplicate of {seen[corr.rule_id]}")
+            continue
+        seen[corr.rule_id] = file.name
+        correlations.append(corr)
+        for b in corr.bases:
+            referenced.add(b.rule_id)
+            if corr.generate:
+                generating.add(b.rule_id)
+
+    for rule in base:
+        if rule.rule_id in referenced and rule.rule_id not in generating:
+            result.reference_only.append(rule)
+        else:
+            result.rules.append(rule)
+    result.rules.extend(correlations)
     return result

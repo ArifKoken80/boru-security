@@ -73,7 +73,7 @@ def loaded(session, sample_analysis):
 
 def test_save_counts(loaded, session, sample_analysis):
     assert loaded.new_events == len(sample_analysis.pipeline.events) == 2335
-    assert loaded.new_alerts == len(sample_analysis.alerts) == 19
+    assert loaded.new_alerts == len(sample_analysis.alerts) == 20
     assert loaded.new_incidents == len(sample_analysis.incidents) == 9
     assert count_events(session) == 2335
 
@@ -185,7 +185,7 @@ def test_pagination_and_ordering(loaded, session):
 def test_list_incidents_by_risk(loaded, session):
     rows = list_incidents(session)
     assert [r.risk_score for r in rows] == sorted((r.risk_score for r in rows), reverse=True)
-    assert sum(r.alert_count for r in rows) == 19
+    assert sum(r.alert_count for r in rows) == 20
     assert list_incidents(session, status="resolved") == []
 
 
@@ -202,7 +202,7 @@ def test_incident_detail_round_trip(loaded, session, sample_analysis):
 
 
 def test_list_alerts_filters(loaded, session):
-    assert len(list_alerts(session)) == 19
+    assert len(list_alerts(session)) == 20
     assert {a.rule_id for a in list_alerts(session, severity="high")} >= {"BORU-AUTH-001"}
 
 
@@ -222,5 +222,12 @@ def test_sigma_rules_stored_in_catalogue(loaded, session):
 
     kinds = {r.rule_id: r.kind for r in session.query(RuleRow)}
     sigma = {rid for rid, kind in kinds.items() if kind == "sigma"}
-    assert sigma == {"SIGMA-8a0985f3", "SIGMA-5cbe5e8e", "SIGMA-6fa0b384", "SIGMA-79d954e9"}
+    # Alerting Sigma rules only; building blocks (generate: false) raise no alerts.
+    assert sigma == {
+        "SIGMA-8a0985f3",
+        "SIGMA-6fa0b384",
+        "SIGMA-79d954e9",
+        "SIGMA-25592143",
+        "SIGMA-09b11652",
+    }
     assert kinds["BORU-AUTH-001"] == "detection"

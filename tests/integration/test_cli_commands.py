@@ -90,7 +90,8 @@ def test_db_current_reports_state(cli_db, capsys):
 def test_sigma_list_and_test(capsys):
     assert main(["sigma", "list"]) == 0
     out = capsys.readouterr().out
-    assert "4 loaded, 0 skipped." in out and "SIGMA-8a0985f3" in out
+    assert "5 alerting, 2 building block(s), 0 skipped." in out and "SIGMA-8a0985f3" in out
+    assert "temporal_ordered" in out and "ssh_failed_password_known_user" in out
     rule = str(
         get_settings().data_dir.parent / "rules" / "sigma" / "win_rdp_repeated_logon_failures.yml"
     )

@@ -159,7 +159,7 @@ every finding. See [docs/architecture.md](docs/architecture.md).
 | `BORU-RES-001` | Errors on ≥ 15 distinct web paths within 10 min (enumeration) | T1595.003 |
 | `BORU-CORR-001` | Firewall denies, then a successful login from the same IP | T1046, T1078 |
 | `BORU-CORR-002` | Several failed logins, then success for the same account | T1110, T1078 |
-| `SIGMA-…` | Any [Sigma](https://sigmahq.io) rule in `rules/sigma/` (four ship with BÖRÜ) | from the rule's tags |
+| `SIGMA-…` | Any [Sigma](https://sigmahq.io) detection or v2 correlation rule in `rules/sigma/` (seven ship with BÖRÜ) | from the rule's tags |
 
 Thresholds live in [`config/rules.yaml`](config/rules.yaml). Rationale, known false
 positives and tuning advice are in [docs/detection-rules.md](docs/detection-rules.md).
@@ -188,8 +188,9 @@ Tests use it to check that:
 
 - every scenario is detected,
 - the benign baseline produces **no** alerts,
-- the 19 resulting alerts (15 built-in, 4 Sigma) form 9 incidents, one per scenario,
-- the SSH compromise chain (five rules in one incident) ranks first with **critical** priority.
+- the 20 resulting alerts (15 built-in, 5 Sigma) form 9 incidents, one per scenario,
+- the SSH compromise chain (six rules in one incident, including an ordered Sigma correlation)
+  ranks first with **critical** priority.
 
 These results describe synthetic data designed for this project, not detection performance
 on real traffic.
@@ -262,7 +263,8 @@ heuristic priority, not a probability.
 - [x] Linux syslog source (sshd, sudo)
 - [ ] Additional log sources (DNS, cloud audit logs) through new mappers
 - [x] Sigma rules (selections, modifiers, conditions, `count() by` aggregation); unsupported rules skipped with a reason
-- [ ] Sigma v2 correlation rules and more modifiers (`base64offset`, `windash`)
+- [x] Sigma v2 correlation rules (`event_count`, `value_count`, `temporal`, `temporal_ordered`)
+- [ ] More Sigma modifiers (`base64offset`, `windash`) and correlation `aliases`
 - [ ] Streaming ingestion with incremental incident updates
 - [x] Shared-IP list (NAT, jump hosts) excluded from incident linking
 - [x] Dashboard sign-in, roles and per-analyst identity in the audit trail

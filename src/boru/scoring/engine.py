@@ -232,8 +232,18 @@ def _affected_accounts(scorer: RiskScorer, ctx: _Context) -> tuple[float, Any, s
     return value, k, f"{k} distinct account(s) appear in the related events."
 
 
+SEQUENCE_CORRELATION_TYPES = frozenset({"temporal", "temporal_ordered"})
+
+
+def _is_sequence(alert: Alert) -> bool:
+    """Built-in sequence rules, and Sigma correlations that require several rules in time."""
+    return alert.rule_id.startswith("BORU-CORR-") or (
+        alert.evidence.get("correlation_type") in SEQUENCE_CORRELATION_TYPES
+    )
+
+
 def _sequence_evidence(scorer: RiskScorer, ctx: _Context) -> tuple[float, Any, str]:
-    seq = sorted({a.rule_id for a in ctx.alerts if a.rule_id.startswith("BORU-CORR-")})
+    seq = sorted({a.rule_id for a in ctx.alerts if _is_sequence(a)})
     if seq:
         return 1.0, seq, f"Multi-stage sequence detected ({', '.join(seq)})."
     return 0.0, [], "No multi-stage sequence detected."
