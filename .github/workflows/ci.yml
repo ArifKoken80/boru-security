@@ -122,6 +122,11 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Runs as non-root
         run: test "$(docker run --rm boru-security:ci id -u)" = "10001"
+      - name: Sigma rules are bundled and load without skips
+        run: |
+          out="$(docker run --rm boru-security:ci boru sigma list)"
+          echo "$out"
+          echo "$out" | grep -q "4 loaded, 0 skipped."
       - name: Analysis inside the container
         run: docker run --rm boru-security:ci sh -c "boru db upgrade && boru load && boru analyze"
       - name: Dashboard becomes healthy

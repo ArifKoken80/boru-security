@@ -21,9 +21,10 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --extra dashboard --no-install-project
 
-# 2) Application code, configuration, migrations and synthetic sample data.
+# 2) Application code, configuration, Sigma rules, migrations and synthetic sample data.
 COPY src ./src
 COPY config ./config
+COPY rules ./rules
 COPY migrations ./migrations
 COPY alembic.ini ./
 COPY .streamlit ./.streamlit
