@@ -56,3 +56,25 @@ def test_cli_version(capsys):
 def test_cli_info(capsys):
     assert main(["info"]) == 0
     assert "database_url" in capsys.readouterr().out
+
+
+def test_database_password_never_printed(monkeypatch, capsys):
+    from boru.core.config import get_settings
+
+    monkeypatch.setenv("BORU_DATABASE_URL", "postgresql+psycopg://boru:s3cret-pass@db:5432/boru")
+    get_settings.cache_clear()
+    try:
+        assert "s3cret-pass" not in get_settings().database_url_safe
+        assert main(["info"]) == 0
+        out = capsys.readouterr().out
+        assert "s3cret-pass" not in out
+        assert "db:5432/boru" in out
+    finally:
+        get_settings.cache_clear()
+
+
+def test_unparsable_url_is_not_echoed(monkeypatch):
+    from boru.core.config import Settings
+
+    monkeypatch.setenv("BORU_DATABASE_URL", "::not a url with secret::")
+    assert "secret" not in Settings().database_url_safe

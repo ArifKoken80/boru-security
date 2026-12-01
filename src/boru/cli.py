@@ -36,7 +36,7 @@ def _cmd_info(_: argparse.Namespace) -> int:
     print(f"  environment  : {s.environment}")
     print(f"  data_dir     : {s.data_dir}")
     print(f"  rules_file   : {s.rules_file}")
-    print(f"  database_url : {s.database_url}")
+    print(f"  database_url : {s.database_url_safe}")
     return 0
 
 
@@ -228,7 +228,7 @@ def _cmd_load(args: argparse.Namespace) -> int:
     with _db_session() as session:
         s = save_analysis(session, result)
     print(
-        f"Loaded into {get_settings().database_url}\n"
+        f"Loaded into {get_settings().database_url_safe}\n"
         f"  events    : {s.new_events} new, {s.existing_events} already stored\n"
         f"  alerts    : {s.new_alerts} new\n"
         f"  incidents : {s.new_incidents} new, {s.updated_incidents} updated"
