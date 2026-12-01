@@ -38,7 +38,7 @@ The name means *wolf* in Old Turkic: an animal known for vigilance and for prote
 
 | Stage | What happens |
 |---|---|
-| **Ingest** | Reads JSONL, JSON and CSV. Every rejected record is reported with file, line and reason (bad JSON, missing field, invalid timestamp, duplicate). **Nothing is dropped silently.** |
+| **Ingest** | Reads JSONL, JSON and CSV: application auth logs, firewall logs, web gateway logs and the Windows Security event log. Every rejected record is reported with file, line and reason (bad JSON, missing field, invalid timestamp, duplicate). **Nothing is dropped silently.** |
 | **Normalize** | Maps each source to a common `NormalizedEvent` with a dotted taxonomy (`auth.login.failure`, `network.connection.denied`, …). Every event keeps a link to its raw record and source line. All times are converted to UTC. |
 | **Detect** | 7 configurable rules (brute force, password spraying, unusual login time, access-denial anomalies, off-hours admin activity, high event frequency, path enumeration). Each alert explains *why* it fired, lists its evidence events and suggests investigation steps. Rules are mapped to MITRE ATT&CK. |
 | **Correlate** | Sequence rules catch multi-stage patterns such as *firewall denies → successful login from the same IP*. Union-find grouping turns related alerts into incidents and records why each pair was linked. |
@@ -75,7 +75,7 @@ uv run boru ingest data/samples/auth_invalid.jsonl --source auth   # see validat
 ```
 
 Run `uv run boru --help` for all commands. Your own **authorized** logs can be loaded with
-`uv run boru load path/to/file.jsonl:auth` (sources: `auth`, `firewall`, `web`).
+`uv run boru load path/to/file.jsonl:auth` (sources: `auth`, `firewall`, `web`, `windows`).
 
 ## Screenshots
 
@@ -131,24 +131,26 @@ positives and tuning advice are in [docs/detection-rules.md](docs/detection-rule
 
 ## Sample data
 
-`data/samples/` holds a deterministic, **fully synthetic** week (2 076 events) from three
+`data/samples/` holds a deterministic, **fully synthetic** week (2 258 events) from four
 sources that deliberately use different field names and timestamp formats:
 
 - `auth.jsonl`: ISO timestamps in UTC
 - `firewall.csv`: timestamps without a time zone
 - `web_access.json`: local time, +03:00
+- `windows_security.jsonl`: Windows Security log (event IDs 4624, 4625, 4634, 4724, …) from a domain controller
 
 The week contains benign baseline activity (password typos, a nightly service-account
-login, routine admin work, Internet background noise) and seven injected scenarios: brute
+login, routine admin work, Internet background noise) and eight injected scenarios: brute
 force, password spraying, denied probes followed by a login, off-hours privilege grants, web
-path enumeration, an unusual login time, and repeated access denials.
+path enumeration, an unusual login time, repeated access denials, and failed RDP logons
+followed by a successful one (seen only in the Windows log).
 
 The ground truth lives in a separate `scenarios.json` that the detection engine never sees.
 Tests use it to check that:
 
 - every scenario is detected,
 - the benign baseline produces **no** alerts,
-- the 10 resulting alerts form 7 incidents, one per scenario.
+- the 12 resulting alerts form 8 incidents, one per scenario.
 
 These results describe synthetic data designed for this project, not detection performance
 on real traffic.
@@ -205,7 +207,8 @@ heuristic priority, not a probability.
 
 ## Roadmap
 
-- [ ] Additional log sources (Windows Event Log, syslog, DNS) through new mappers
+- [x] Windows Security event log source (added through one mapper; no rule changes)
+- [ ] Additional log sources (syslog, DNS) through new mappers
 - [ ] Sigma rule import for a subset of detection logic
 - [ ] Streaming ingestion with incremental incident updates
 - [ ] Allow-list for shared IPs (NAT, jump hosts) in correlation

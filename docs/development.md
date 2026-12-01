@@ -107,7 +107,7 @@ uv run boru db upgrade
 ## Synthetic data
 
 `src/boru/demo/synthetic.py` generates a deterministic week of baseline activity plus
-seven injected scenarios. If you change the generator, run
+eight injected scenarios. If you change the generator, run
 `uv run boru generate-samples` and commit the new files:
 `test_committed_samples_are_up_to_date` checks that the committed samples match the
 generator output.

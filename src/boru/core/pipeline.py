@@ -32,6 +32,7 @@ SAMPLE_INPUTS: tuple[tuple[str, str], ...] = (
     ("auth.jsonl", "auth"),
     ("firewall.csv", "firewall"),
     ("web_access.json", "web"),
+    ("windows_security.jsonl", "windows"),
 )
 
 

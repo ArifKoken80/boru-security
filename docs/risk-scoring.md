@@ -49,6 +49,7 @@ The factor points always add up to the score (verified by tests).
 | Incident | Score | Priority | Main contributors |
 |---|---:|---|---|
 | S3 denies → login (`192.0.2.77`) | 54.1 | high | severity, sequence, independent signals |
+| S8 failed RDP logons → success (`selin.aydin`) | 53.7 | high | severity, sequence, independent signals |
 | S2 password spraying (`198.51.100.23`) | 48.3 | high | severity, 15 accounts |
 | S4 off-hours admin (`admin.ops`) | 47.6 | high | severity, privileged activity, independent signals |
 | S1 brute force (`svc.backup`) | 39.5 | medium | severity, volume, off-hours, external |

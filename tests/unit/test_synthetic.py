@@ -39,7 +39,8 @@ def test_committed_samples_are_up_to_date(samples):
 
 
 @pytest.mark.parametrize(
-    ("name", "source"), [("auth", "auth"), ("firewall", "firewall"), ("web", "web")]
+    ("name", "source"),
+    [("auth", "auth"), ("firewall", "firewall"), ("web", "web"), ("windows", "windows")],
 )
 def test_samples_ingest_cleanly(samples, name, source):
     result = ingest_file(samples[name], get_source(source))
@@ -65,6 +66,7 @@ def test_all_ips_are_private_or_documentation_ranges():
     ips = {e["src_ip"] for e in ds.auth}
     ips |= {e[k] for e in ds.firewall for k in ("src_ip", "dst_ip")}
     ips |= {e["client_ip"] for e in ds.web}
+    ips |= {e["EventData"]["IpAddress"] for e in ds.windows if "IpAddress" in e["EventData"]}
     for ip in ips:
         addr = ipaddress.ip_address(ip)
         assert any(addr in net for net in ALLOWED_NETWORKS), ip
@@ -73,14 +75,14 @@ def test_all_ips_are_private_or_documentation_ranges():
 def test_scenarios_have_ground_truth(samples):
     doc = json.loads(samples["scenarios"].read_text(encoding="utf-8"))
     ids = [s["id"] for s in doc["scenarios"]]
-    assert ids == ["S1", "S2", "S3", "S4", "S5", "S6", "S7"]
+    assert ids == ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]
     for s in doc["scenarios"]:
         assert s["window_start"] <= s["window_end"]
         assert s["expected_signal"]
 
 
 def test_ground_truth_not_leaked_into_logs(samples):
-    for name in ("auth", "firewall", "web"):
+    for name in ("auth", "firewall", "web", "windows"):
         text = samples[name].read_text(encoding="utf-8").lower()
         assert "scenario" not in text
         assert "expected_signal" not in text

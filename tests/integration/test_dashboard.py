@@ -56,7 +56,7 @@ def test_empty_database_shows_guidance(cli_db, view):
 def test_overview_kpis(loaded_db):
     at = _run("overview")
     html = " ".join(m.value for m in at.markdown)
-    assert "2,076" in html  # total events KPI
+    assert "2,258" in html  # total events KPI
 
 
 def test_events_filter_by_ip(loaded_db):

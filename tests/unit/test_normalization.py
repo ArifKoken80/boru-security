@@ -255,3 +255,109 @@ def test_model_validation_error_becomes_mapping_error(monkeypatch):
     monkeypatch.setitem(mappers.MAPPERS, "web", bad_mapper)
     with pytest.raises(MappingError, match="source_port"):
         normalize_record(web())
+
+
+# ---- windows ------------------------------------------------------------------------
+
+
+def win(event_id, **event_data):
+    return record(
+        "windows",
+        TimeCreated="x",
+        EventID=event_id,
+        Computer="dc-01.corp.example",
+        Channel="Security",
+        EventData=event_data,
+    )
+
+
+@pytest.mark.parametrize(
+    ("event_id", "expected"),
+    [
+        (4624, EventType.AUTH_LOGIN_SUCCESS),
+        (4625, EventType.AUTH_LOGIN_FAILURE),
+        (4634, EventType.AUTH_LOGOUT),
+        (4647, EventType.AUTH_LOGOUT),
+        (4740, EventType.AUTH_ACCOUNT_LOCKOUT),
+        (4720, EventType.ADMIN_USER_CREATED),
+        (4724, EventType.ADMIN_PASSWORD_RESET),
+        (4738, EventType.ADMIN_USER_MODIFIED),
+        (4728, EventType.ADMIN_PRIVILEGE_CHANGE),
+        (4732, EventType.ADMIN_PRIVILEGE_CHANGE),
+        (4756, EventType.ADMIN_PRIVILEGE_CHANGE),
+        (5156, EventType.UNKNOWN),
+    ],
+)
+def test_windows_event_id_mapping(event_id, expected):
+    assert normalize_record(win(event_id, TargetUserName="x")).event_type is expected
+
+
+def test_windows_failed_logon_details():
+    event = normalize_record(
+        win(
+            4625,
+            TargetUserName="Selin.Aydin",
+            TargetDomainName="CORP",
+            IpAddress="203.0.113.77",
+            LogonType=10,
+            Status="0xC000006D",
+            SubStatus="0xC000006A",
+        )
+    )
+    assert event.username == "selin.aydin"
+    assert event.source_ip == "203.0.113.77"
+    assert event.hostname == "dc-01.corp.example"
+    assert event.metadata["logon_type"] == "remote_interactive"
+    assert event.metadata["reason"] == "invalid password"
+    assert event.metadata["domain"] == "CORP"
+    assert "remote_interactive" in event.description
+
+
+@pytest.mark.parametrize(
+    ("sub_status", "reason"),
+    [("0xC0000064", "unknown user"), ("0xC0000234", "account locked"), ("0xDEAD", "status 0xdead")],
+)
+def test_windows_failure_reasons(sub_status, reason):
+    event = normalize_record(win(4625, TargetUserName="x", SubStatus=sub_status))
+    assert event.metadata["reason"] == reason
+
+
+def test_windows_group_membership_change():
+    event = normalize_record(
+        win(
+            4728,
+            SubjectUserName="admin.ops",
+            TargetUserName="Domain Admins",
+            MemberName="CN=tmp.support,OU=Users,DC=corp,DC=example",
+        )
+    )
+    assert event.username == "admin.ops"  # the actor
+    assert event.target_username == "tmp.support"  # parsed from the distinguished name
+    assert event.metadata["reason"] == "added to group: Domain Admins"
+    assert event.metadata["group_scope"] == "global"
+
+
+def test_windows_admin_actor_and_target():
+    event = normalize_record(win(4724, SubjectUserName="admin.ops", TargetUserName="ece.demir"))
+    assert (event.username, event.target_username) == ("admin.ops", "ece.demir")
+
+
+def test_windows_dash_ip_and_unknown_event_kept():
+    assert normalize_record(win(4634, TargetUserName="x", IpAddress="-")).source_ip is None
+    unknown = normalize_record(win(5156))
+    assert unknown.metadata["unmapped_event_id"] == 5156
+
+
+@pytest.mark.parametrize(
+    ("data", "field"),
+    [({"IpAddress": "not-an-ip"}, "IpAddress"), ({"LogonType": "rdp"}, "LogonType")],
+)
+def test_windows_invalid_values(data, field):
+    with pytest.raises(MappingError, match=field):
+        normalize_record(win(4624, TargetUserName="x", **data))
+
+
+def test_windows_event_data_must_be_object():
+    rec = record("windows", TimeCreated="x", EventID=4624, Computer="dc", EventData=["x"])
+    with pytest.raises(MappingError, match="EventData"):
+        normalize_record(rec)

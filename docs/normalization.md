@@ -16,7 +16,7 @@ RawRecord (source-specific) ──► MAPPERS[source] ──► NormalizedEvent
 |---|---|---|
 | `event_id` | str | `evt_` + SHA-256(source + content fingerprint)[:24]. Deterministic. |
 | `timestamp` | aware datetime | Always UTC. |
-| `source` | str | `auth`, `firewall`, `web` |
+| `source` | str | `auth`, `firewall`, `web`, `windows` |
 | `event_type` | `EventType` | Dotted taxonomy, e.g. `auth.login.failure` |
 | `category` | `EventCategory` | Derived from `event_type` (computed, cannot disagree with it) |
 | `outcome` | `success` / `failure` / `unknown` | |
@@ -83,9 +83,15 @@ essential for an analyst who needs to verify evidence.
 |---|---|
 | auth | `action` + `outcome` → `event_type`; `user` → `username`; `target_user` → `target_username`; `src_ip` → `source_ip`; `host` → `hostname`, `resource`; `detail` → `metadata.reason` |
 | firewall | `ALLOW/ACCEPT/PERMIT` → `network.connection.allowed`; `DENY/DROP/REJECT/BLOCK` → `network.connection.denied`; `resource` = `dst_ip:dst_port/PROTO`; `rule_id` → `metadata` |
+| windows | Event ID → type: 4624/4625 logon success/failure, 4634/4647 logoff, 4740 lockout, 4720/4738/4724 user created/modified/password reset, 4728/4732/4756 added to security group → `admin.privilege.change`. `TargetUserName` → `username` (or `target_username` for admin events, where `SubjectUserName` is the actor); `MemberName` distinguished names are reduced to the account name; 4625 `SubStatus` NTSTATUS codes → readable `metadata.reason`; `LogonType` → `metadata.logon_type` (`network`, `remote_interactive`, …) |
 | web | `status` <400 → success, 401/403 → forbidden, 404 → not_found, other → error; `client_ip` → `source_ip`; `path` (without query) → `resource` |
 
 ## Adding a new source
+
+The Windows source was added exactly this way: one `SourceSpec`, one mapper, mapper tests.
+No detection, correlation or scoring code changed, and the existing rules detect the new
+RDP scenario (S8) from Windows events alone.
+
 
 1. Add a `SourceSpec` in `ingestion/sources.py` (format, timestamp field, required fields).
 2. Write `map_<source>(record) -> NormalizedEvent` in `normalization/mappers.py`

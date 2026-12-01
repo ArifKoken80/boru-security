@@ -119,9 +119,9 @@ def test_allowed_transitions_exposed(svc, incident_id):
 def test_cli_db_load_and_investigate(cli_db, capsys):
     assert main(["db", "upgrade"]) == 0
     assert main(["load"]) == 0
-    assert "7 new" in capsys.readouterr().out
+    assert "8 new" in capsys.readouterr().out
     assert main(["load"]) == 0  # idempotent
-    assert "0 new, 2076 already stored" in capsys.readouterr().out
+    assert "0 new, 2258 already stored" in capsys.readouterr().out
 
     assert main(["incident", "list"]) == 0
     first_id = capsys.readouterr().out.splitlines()[1].split()[0]

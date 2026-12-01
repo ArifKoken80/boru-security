@@ -13,10 +13,11 @@ uv run boru generate-samples --seed 42
 | `auth.jsonl` | `auth` | JSON Lines | ISO 8601, UTC (`Z`) |
 | `firewall.csv` | `firewall` | CSV | naive `YYYY-MM-DD HH:MM:SS` (device clock is UTC; BÖRÜ flags the assumption) |
 | `web_access.json` | `web` | JSON object with `events` array | ISO 8601 with `+03:00` offset (local time) |
+| `windows_security.jsonl` | `windows` | JSON Lines, Windows Security log (`EventID`, `EventData`) | ISO 8601 UTC with milliseconds |
 | `auth_invalid.jsonl` | `auth` | JSON Lines | deliberately broken records for validation demos |
 | `scenarios.json` | — | JSON | ground truth for tests, **not** read by the detection engine |
 
-The three sources deliberately use different field names and timestamp conventions,
+The four sources deliberately use different field names and timestamp conventions,
 just like real log sources do. Normalization (Phase 3) maps them to one event model.
 
 ## Address plan
@@ -36,7 +37,10 @@ just like real log sources do. Normalization (Phase 3) maps them to one event mo
 | S5 | Web path enumeration (60 distinct paths, 403/404) | 203.0.113.99 |
 | S6 | Login at ~03:00 by a user who normally logs in 08:30–09:30 | `ece.demir` |
 | S7 | 25 HTTP 403s on admin pages by a regular user | `mert.aksoy` |
+| S8 | 6 failed RDP logons (4625) then a successful one (4624), Windows log only | 203.0.113.77 → `selin.aydin` |
 
 Baseline noise is also included: occasional password typos, a nightly service-account
 login at 01:00, routine admin work during office hours, and scattered perimeter denies.
+The Windows log mirrors the baseline logons, logoffs and admin actions as a domain controller
+would see them (a separate random stream keeps the other files unchanged).
 These are the kinds of benign events that a good detection rule must *not* alert on.

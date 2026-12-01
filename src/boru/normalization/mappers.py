@@ -262,4 +262,122 @@ def map_web(record: RawRecord) -> NormalizedEvent:
     )
 
 
-MAPPERS: dict[str, Mapper] = {"auth": map_auth, "firewall": map_firewall, "web": map_web}
+# ---- windows security log ------------------------------------------------------------
+
+# NTSTATUS codes in 4625 events -> human-readable failure reason.
+_WIN_FAILURE_REASONS = {
+    "0xc000006a": "invalid password",
+    "0xc0000064": "unknown user",
+    "0xc0000234": "account locked",
+    "0xc0000072": "account disabled",
+    "0xc000006f": "outside allowed logon hours",
+    "0xc0000071": "password expired",
+}
+_WIN_LOGON_TYPES = {
+    2: "interactive",
+    3: "network",
+    4: "batch",
+    5: "service",
+    7: "unlock",
+    8: "network_cleartext",
+    9: "new_credentials",
+    10: "remote_interactive",
+    11: "cached",
+}
+_WIN_GROUP_ADD = {4728: "global", 4732: "local", 4756: "universal"}
+_WIN_SIMPLE = {
+    4624: (EventType.AUTH_LOGIN_SUCCESS, EventOutcome.SUCCESS),
+    4625: (EventType.AUTH_LOGIN_FAILURE, EventOutcome.FAILURE),
+    4634: (EventType.AUTH_LOGOUT, EventOutcome.SUCCESS),
+    4647: (EventType.AUTH_LOGOUT, EventOutcome.SUCCESS),
+    4740: (EventType.AUTH_ACCOUNT_LOCKOUT, EventOutcome.UNKNOWN),
+    4720: (EventType.ADMIN_USER_CREATED, EventOutcome.SUCCESS),
+    4724: (EventType.ADMIN_PASSWORD_RESET, EventOutcome.SUCCESS),
+    4738: (EventType.ADMIN_USER_MODIFIED, EventOutcome.SUCCESS),
+}
+
+
+def _member_name(value: Any) -> str | None:
+    """'CN=tmp.support,OU=Users,DC=corp' -> 'tmp.support'; plain names pass through."""
+    text = clean_str(value)
+    if text and text.upper().startswith("CN="):
+        text = text[3:].split(",", 1)[0]
+    return clean_username(text)
+
+
+def map_windows(record: RawRecord) -> NormalizedEvent:
+    d = record.data
+    event_id = to_int(d.get("EventID"), "EventID", 0, 65535)
+    data = d.get("EventData") or {}
+    if not isinstance(data, dict):
+        raise MappingError("EventData: expected an object")
+    host = clean_str(d.get("Computer"))
+    ip = clean_ip(data.get("IpAddress"), "EventData.IpAddress")
+    subject = clean_username(data.get("SubjectUserName"))
+    target = clean_username(data.get("TargetUserName"))
+    logon_type = to_int(data.get("LogonType"), "EventData.LogonType", 0, 99)
+    metadata: dict[str, Any] = {"event_id": event_id, "channel": clean_str(d.get("Channel"))}
+    if logon_type is not None:
+        metadata["logon_type"] = _WIN_LOGON_TYPES.get(logon_type, str(logon_type))
+    if clean_str(data.get("TargetDomainName")):
+        metadata["domain"] = clean_str(data.get("TargetDomainName"))
+
+    actor, acted_on = target, None
+    if event_id in _WIN_SIMPLE:
+        event_type, outcome = _WIN_SIMPLE[event_id]
+        if event_type.category.value == "administration":
+            actor, acted_on = subject, target
+    elif event_id in _WIN_GROUP_ADD:
+        event_type, outcome = EventType.ADMIN_PRIVILEGE_CHANGE, EventOutcome.SUCCESS
+        actor, acted_on = subject, _member_name(data.get("MemberName"))
+        group = clean_str(data.get("TargetUserName")) or "unknown group"
+        metadata["reason"] = f"added to group: {group}"
+        metadata["group_scope"] = _WIN_GROUP_ADD[event_id]
+    else:
+        event_type, outcome = EventType.UNKNOWN, EventOutcome.UNKNOWN
+        metadata["unmapped_event_id"] = event_id
+
+    if event_id == 4625:
+        code = (clean_str(data.get("SubStatus")) or clean_str(data.get("Status")) or "").lower()
+        metadata["reason"] = _WIN_FAILURE_REASONS.get(code, f"status {code or 'unknown'}")
+
+    who = actor or "unknown account"
+    via = f" via {metadata['logon_type']}" if "logon_type" in metadata else ""
+    descriptions = {
+        EventType.AUTH_LOGIN_SUCCESS: f"Windows logon by {who} from {ip or 'local'}{via}",
+        EventType.AUTH_LOGIN_FAILURE: f"Windows logon failure for {who} from {ip or 'local'}{via}",
+        EventType.AUTH_LOGOUT: f"Windows logoff by {who}",
+        EventType.AUTH_ACCOUNT_LOCKOUT: f"Windows account {who} locked out",
+    }
+    text = descriptions.get(
+        event_type,
+        f"Windows event {event_id}: {who} -> {acted_on or '—'}"
+        if event_type is not EventType.UNKNOWN
+        else f"Unmapped Windows event {event_id} on {host}",
+    )
+    if event_type.category.value == "administration":
+        verb = event_type.value.split(".", 1)[1].replace(".", " ")
+        text = f"{who} performed {verb} on {acted_on or 'unknown account'} (event {event_id})"
+    if metadata.get("reason"):
+        text += f" ({metadata['reason']})"
+
+    return build_event(
+        record,
+        event_type,
+        outcome=outcome,
+        source_ip=ip,
+        username=actor,
+        target_username=acted_on,
+        hostname=host,
+        resource=host,
+        description=text,
+        metadata=metadata,
+    )
+
+
+MAPPERS: dict[str, Mapper] = {
+    "auth": map_auth,
+    "firewall": map_firewall,
+    "web": map_web,
+    "windows": map_windows,
+}

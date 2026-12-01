@@ -55,6 +55,7 @@ DB_SERVER_IP = "10.20.0.30"
 FILE_SERVER = ("srv-files-01", "10.20.0.40")
 DNS_SERVER_IP = "10.20.0.53"
 ADMIN_HOST = ("adm-jump-01", "10.20.5.9")
+WINDOWS_DC = "dc-01.corp.example"  # .example is reserved (RFC 2606)
 EXTERNAL_SITES = tuple(f"198.51.100.{n}" for n in range(100, 140))
 BACKGROUND_SCANNERS = tuple(f"203.0.113.{n}" for n in range(150, 200))
 
@@ -149,12 +150,16 @@ class SyntheticDataset:
     auth: list[dict[str, Any]] = field(default_factory=list)
     firewall: list[dict[str, Any]] = field(default_factory=list)
     web: list[dict[str, Any]] = field(default_factory=list)
+    windows: list[dict[str, Any]] = field(default_factory=list)
     scenarios: list[dict[str, Any]] = field(default_factory=list)
 
 
 class _Generator:
     def __init__(self, seed: int, start: datetime, days: int) -> None:
         self.rng = random.Random(seed)
+        # Separate stream for the Windows mirror, so adding that source does not shift
+        # the random draws (and therefore the IDs) of the other sources and scenarios.
+        self.win_rng = random.Random(f"{seed}:windows")
         self.start = start
         self.days = days
         self.ds = SyntheticDataset()
@@ -340,6 +345,56 @@ class _Generator:
                 "FW-IN-DEFAULT-DENY",
             )
 
+    # ---- windows security log (domain controller) ---------------------------
+    def win(self, t: datetime, event_id: int, **event_data: Any) -> datetime:
+        data = {k: v for k, v in event_data.items() if v is not None}
+        self.ds.windows.append({"_t": t, "EventID": event_id, "EventData": data})
+        return t
+
+    def windows_mirror(self) -> None:
+        """Mirror baseline authentication on the domain controller.
+
+        In a real network the same logon is seen by several sources (the application
+        and the domain controller). Mirroring the *baseline* only keeps every injected
+        scenario confined to the source that carries it.
+        """
+        admin_ids = {"password_reset": 4724, "user_modified": 4738}
+        for e in list(self.ds.auth):
+            t = e["_t"] + timedelta(seconds=self.win_rng.randint(1, 3))
+            user, ip = e.get("user"), e.get("src_ip")
+            if e["action"] == "login":
+                logon_type = 5 if user == SERVICE_ACCOUNT else 3
+                if e.get("outcome") == "success":
+                    self.win(
+                        t,
+                        4624,
+                        TargetUserName=user,
+                        TargetDomainName="CORP",
+                        IpAddress=ip,
+                        LogonType=logon_type,
+                    )
+                else:
+                    self.win(
+                        t,
+                        4625,
+                        TargetUserName=user,
+                        TargetDomainName="CORP",
+                        IpAddress=ip,
+                        LogonType=logon_type,
+                        Status="0xC000006D",
+                        SubStatus="0xC000006A",
+                    )
+            elif e["action"] == "logout":
+                self.win(t, 4634, TargetUserName=user, TargetDomainName="CORP", LogonType=3)
+            elif e["action"] in admin_ids:
+                self.win(
+                    t,
+                    admin_ids[e["action"]],
+                    SubjectUserName=user,
+                    TargetUserName=e.get("target_user"),
+                    TargetDomainName="CORP",
+                )
+
     # ---- injected scenarios --------------------------------------------------
     def scenarios(self) -> None:
         self._web_scan(day=0)
@@ -349,6 +404,7 @@ class _Generator:
         self._deny_then_success(day=3)
         self._off_hours_admin(day=4)
         self._access_denied_anomaly(day=4)
+        self._rdp_failures_then_success(day=4)
 
     def _web_scan(self, day: int) -> None:
         ip, t, times = "203.0.113.99", self.at(day, 11, 20), []
@@ -499,6 +555,47 @@ class _Generator:
             expected_signal="access denial anomaly",
         )
 
+    def _rdp_failures_then_success(self, day: int) -> None:
+        ip, user, t, times = "203.0.113.77", "selin.aydin", self.at(day, 19, 50), []
+        self.fw(t, "ALLOW", "TCP", ip, AUTH_SERVER[1], 3389, "FW-IN-RDP-EXCEPTION")
+        for _ in range(6):
+            t = self.later(t, 20, 60)
+            times.append(
+                self.win(
+                    t,
+                    4625,
+                    TargetUserName=user,
+                    TargetDomainName="CORP",
+                    IpAddress=ip,
+                    LogonType=10,
+                    Status="0xC000006D",
+                    SubStatus="0xC000006A",
+                )
+            )
+        t = self.later(t, 30, 90)
+        times.append(
+            self.win(
+                t, 4624, TargetUserName=user, TargetDomainName="CORP", IpAddress=ip, LogonType=10
+            )
+        )
+        self.win(
+            self.later(t, 1200, 1800),
+            4634,
+            TargetUserName=user,
+            TargetDomainName="CORP",
+            LogonType=10,
+        )
+        self.scenario(
+            "S8",
+            "Failed RDP logins followed by success",
+            "Six failed Remote Desktop logons from an external IP, then a successful one, "
+            "seen only in the Windows Security log.",
+            times,
+            source_ip=ip,
+            users=[user],
+            expected_signal="failed logins followed by successful login",
+        )
+
 
 def generate_dataset(
     seed: int = DEFAULT_SEED, start: datetime = DEFAULT_START, days: int = DEFAULT_DAYS
@@ -509,8 +606,9 @@ def generate_dataset(
         raise ValueError("days must be >= 6 so every scenario fits in the window")
     gen = _Generator(seed, start.astimezone(UTC), days)
     gen.baseline()
+    gen.windows_mirror()
     gen.scenarios()
-    for events in (gen.ds.auth, gen.ds.firewall, gen.ds.web):
+    for events in (gen.ds.auth, gen.ds.firewall, gen.ds.web, gen.ds.windows):
         events.sort(key=lambda e: e["_t"])
     gen.ds.scenarios.sort(key=lambda s: s["id"])
     return gen.ds
@@ -523,6 +621,7 @@ def write_dataset(dataset: SyntheticDataset, out_dir: Path) -> dict[str, Path]:
         "auth": out_dir / "auth.jsonl",
         "firewall": out_dir / "firewall.csv",
         "web": out_dir / "web_access.json",
+        "windows": out_dir / "windows_security.jsonl",
         "auth_invalid": out_dir / "auth_invalid.jsonl",
         "scenarios": out_dir / "scenarios.json",
     }
@@ -559,6 +658,18 @@ def write_dataset(dataset: SyntheticDataset, out_dir: Path) -> dict[str, Path]:
     paths["web"].write_text(
         json.dumps(web_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
+
+    with paths["windows"].open("w", encoding="utf-8", newline="\n") as fh:
+        for e in dataset.windows:
+            stamp = e["_t"].isoformat(timespec="milliseconds").replace("+00:00", "Z")
+            record = {
+                "TimeCreated": stamp,
+                "EventID": e["EventID"],
+                "Channel": "Security",
+                "Computer": WINDOWS_DC,
+                "EventData": e["EventData"],
+            }
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     paths["auth_invalid"].write_text(
         "\n".join(INVALID_AUTH_LINES) + "\n", encoding="utf-8", newline="\n"

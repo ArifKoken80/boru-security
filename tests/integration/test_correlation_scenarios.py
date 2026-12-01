@@ -17,6 +17,7 @@ EXPECTED_RULES = {
     "S5": ["BORU-FREQ-001", "BORU-RES-001"],
     "S6": ["BORU-AUTH-002"],
     "S7": ["BORU-ACCESS-001"],
+    "S8": ["BORU-AUTH-002", "BORU-CORR-002"],
 }
 
 
@@ -55,9 +56,13 @@ def test_deny_then_success_sequence_detected(analysis):
     assert alert.evidence["usernames"] == ["deniz.kaya"]
 
 
-def test_no_failures_then_success_on_baseline(analysis):
-    # Baseline typos are a single failure followed by success; threshold is 3.
-    assert not [a for a in analysis.alerts if a.rule_id == "BORU-CORR-002"]
+def test_failures_then_success_only_for_s8(analysis):
+    # Baseline typos are one failure followed by success (threshold is 3), even though the
+    # Windows log mirrors them; only the injected RDP scenario (S8) may trigger CORR-002.
+    (alert,) = [a for a in analysis.alerts if a.rule_id == "BORU-CORR-002"]
+    assert alert.entity_value == "selin.aydin"
+    assert alert.evidence["failure_count"] == 6
+    assert alert.evidence["success_from_new_ip"] is False  # same external IP throughout
 
 
 def test_every_alert_belongs_to_exactly_one_incident(analysis):

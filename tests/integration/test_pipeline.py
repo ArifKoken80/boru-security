@@ -90,5 +90,5 @@ def test_cli_analyze(tmp_path, capsys):
     out = tmp_path / "analysis.json"
     assert main(["analyze", "-v", "--export", str(out)]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert len(data["incidents"]) == 7
+    assert len(data["incidents"]) == 8
     assert "link:" in capsys.readouterr().out

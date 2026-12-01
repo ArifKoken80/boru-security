@@ -60,6 +60,13 @@ KNOWN_SOURCES: dict[str, SourceSpec] = {
             description="Perimeter/internal firewall allow and deny decisions.",
         ),
         SourceSpec(
+            name="windows",
+            format=LogFormat.JSONL,
+            timestamp_field="TimeCreated",
+            required_fields=("TimeCreated", "EventID", "Computer"),
+            description="Windows Security event log (one JSON object per event).",
+        ),
+        SourceSpec(
             name="web",
             format=LogFormat.JSON,
             timestamp_field="time",

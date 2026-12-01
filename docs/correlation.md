@@ -84,8 +84,9 @@ Complexity is O(n log n) in the number of alerts.
 | S5 web enumeration | RES-001 + FREQ-001 | `source_ip=203.0.113.99` |
 | S6 unusual login time | AUTH-002 | — |
 | S7 repeated 403s | ACCESS-001 | — |
+| S8 failed RDP logons → success | AUTH-002 + **CORR-002** | `username=selin.aydin` |
 
-10 alerts → 7 incidents, exactly one per injected scenario
+12 alerts → 8 incidents, exactly one per injected scenario
 (`tests/integration/test_correlation_scenarios.py`).
 
 ## Known limitations

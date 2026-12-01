@@ -58,10 +58,10 @@ def test_incident_report_content(session, top_incident):
 
 def test_summary_report_numbers(session, loaded):
     report = build_summary_report(session, generated_by="t", now=NOW)
-    assert report.total_events == 2076
-    assert report.total_alerts == 10
-    assert len(report.incidents) == 7
-    assert sum(r.alerts for r in report.rules) == 10
+    assert report.total_events == 2258
+    assert report.total_alerts == 12
+    assert len(report.incidents) == 8
+    assert sum(r.alerts for r in report.rules) == 12
     assert report.period_start.tzinfo is not None
     assert "Detection Summary" in render_markdown(report)
     assert "Detection Summary" in render_html(report)
