@@ -127,11 +127,22 @@ resolved / false_positive ──(reopen)──► investigating
 ## PostgreSQL
 
 ```bash
+uv sync --extra postgres          # installs psycopg
 export BORU_DATABASE_URL=postgresql+psycopg://user:password@localhost/boru
-uv add psycopg[binary]
 uv run boru db upgrade
 ```
 
-PostgreSQL support follows from the design above but has **not been tested** yet.
+**Tested in CI on PostgreSQL 16.** A dedicated job runs the whole database-backed test
+suite against a PostgreSQL service container: storage, both migrations (upgrade,
+downgrade, backfill), the investigation workflow, reporting, the CLI and the dashboard.
+Each test gets its own freshly created database. The job also runs an end-to-end load
+twice, which checks idempotency. To run the same suite locally:
+
+```bash
+export BORU_TEST_POSTGRES_URL=postgresql+psycopg://user:password@localhost/postgres
+uv run pytest
+```
+
+The CLI prints the database URL with the password masked (`database_url_safe`).
 JSON columns use the portable `JSON` type. On PostgreSQL they could be upgraded to
 `JSONB` for indexing.

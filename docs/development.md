@@ -33,7 +33,7 @@ uv run boru info              # prints the resolved configuration
 | Regenerate synthetic samples | `uv run boru generate-samples` |
 
 CI runs `ruff check`, `ruff format --check` and `pytest --cov` on Linux (Python 3.12 and
-3.13) and Windows (Python 3.12), runs an end-to-end CLI smoke test, and builds and
+3.13) and Windows (Python 3.12), runs the database tests again on PostgreSQL 16, runs an end-to-end CLI smoke test, and builds and
 smoke-tests the Docker image. Branch coverage below 90% fails the build.
 
 ## Configuration

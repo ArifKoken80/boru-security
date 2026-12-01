@@ -134,8 +134,8 @@ Design principles: deterministic content-hash IDs (idempotent loading), UTC ever
 pure detection logic with no I/O, fail-fast configuration, and explanations attached to
 every finding. See [docs/architecture.md](docs/architecture.md).
 
-**Stack:** Python 3.12 · Pydantic 2 · SQLAlchemy 2 · Alembic · SQLite (PostgreSQL-compatible
-design) · Streamlit · Plotly · pandas · pytest · Ruff · uv · Docker · GitHub Actions
+**Stack:** Python 3.12 · Pydantic 2 · SQLAlchemy 2 · Alembic · SQLite / PostgreSQL 16
+(both tested in CI) · Streamlit · Plotly · pandas · pytest · Ruff · uv · Docker · GitHub Actions
 
 ## Detection rules
 
@@ -238,7 +238,8 @@ heuristic priority, not a probability.
 - [ ] Streaming ingestion with incremental incident updates
 - [x] Shared-IP list (NAT, jump hosts) excluded from incident linking
 - [ ] Dashboard authentication and per-analyst identity
-- [ ] PostgreSQL in CI (`JSONB` columns, integration tests)
+- [x] PostgreSQL 16 in CI (full database test suite)
+- [ ] `JSONB` columns and GIN indexes on PostgreSQL
 - [ ] Learning factor weights from labelled incident history while keeping them explainable
 - [ ] PDF report renderer
 
